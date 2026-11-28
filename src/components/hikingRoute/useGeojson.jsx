@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import db from '../../services/indexedDb/HikingRouteIndexedDb';
 import { downloadGeojson, uploadGeojson } from '../../services/supabase/HikingRouteSupabase';
-import { applyAllEdits, validateGeojsonAgainstEdits, isToday, injectIds, stripInternalFields } from './geojsonHelpers';
+import { applyAllEdits, validateGeojsonAgainstEdits, isToday, injectIds, stripInternalFields, getEditedFeatures } from './geojsonHelpers';
 import { resolveMountain } from '../../utils/mountains';
 import Logger from '../../utils/Logger';
 
@@ -36,6 +36,11 @@ export function useGeojson(mountainId) {
     if (!baseGeojson) return null;
     return applyAllEdits(baseGeojson, edits);
   }, [baseGeojson, edits]);
+
+  const editedGeojson = useMemo(
+    () => getEditedFeatures(mergedGeojson, edits),
+    [mergedGeojson, edits]
+  );
 
   // --- 1. lépés: induláskor (és hegységváltáskor) ellenőrzés, letöltés ha kell ---
   useEffect(() => {
@@ -291,6 +296,7 @@ export function useGeojson(mountainId) {
     error,
     pendingEditsCount: edits.length,
     canUndo: edits.length > 0,
+    editedGeojson,
     setVisited,
     cutWay,
     addGpx,

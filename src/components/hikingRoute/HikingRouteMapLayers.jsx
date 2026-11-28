@@ -13,6 +13,24 @@ export const wayHitbox = {
     }
 }
 
+export const edited = {
+    layout: { 'line-cap': 'round', 'line-join': 'round' },
+    paint: {
+        'line-color': [
+            'match', ['get', 'editKind'],
+            'cut', '#8E3B63', 
+            '#C77DA5'
+        ],
+        'line-width': [
+            'interpolate', ['linear'], ['zoom'],
+            10, 8,
+            13, 14
+        ],
+        'line-opacity': 0.6,
+        'line-blur': 1
+    }
+}
+
 export const gpx = {
     paint: { 
         'line-color': '#B5603E', 
