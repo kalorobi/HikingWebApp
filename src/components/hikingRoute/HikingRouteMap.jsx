@@ -4,7 +4,7 @@ import * as mapLayers from './HikingRouteMapLayers';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import bbox from '@turf/bbox';
 
-export default function HikingRouteMap({ mountain, geojson, gpxGeojson, selectedWays, selectedWaysView, onFeatureClick, onCutPoint }) {
+export default function HikingRouteMap({ mountain, geojson, editedGeojson, gpxGeojson, selectedWays, selectedWaysView, onFeatureClick, onCutPoint }) {
 
   const mapRef = useRef(null);
   // cutPreview: csak a JOBB KLIKKEL kiválasztott way vizuális előnézete (a "vágóvonal" és a rajta
@@ -178,6 +178,12 @@ export default function HikingRouteMap({ mountain, geojson, gpxGeojson, selected
             filter={['all', ['==', ['get', 'type'], 'way'], ['==', ['get', 'visited'], true]]}
             {...mapLayers.visited}
           />
+        </Source>
+
+        <Source id="way-edited" type="geojson" data={editedGeojson ?? { ...mapLayers.empty }}>
+          <Layer
+            id="edited-halo" type="line" beforeId="hiking"
+            { ...mapLayers.edited } />
         </Source>
 
         <Source id="way-selected" type="geojson" data={selectedWaysView ?? { ...mapLayers.empty }}>

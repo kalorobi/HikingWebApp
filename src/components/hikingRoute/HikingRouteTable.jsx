@@ -1,37 +1,46 @@
-import { useEffect, useMemo, useState } from 'react';
-import './HikingRouteTable.css'
+
+import { useEffect, useState } from 'react';
+import './HikingRouteTable.css';
 import { Tooltip } from 'react-tooltip';
 import { TouristSign, TOURIST_SIGNS } from '../../assets/ikons/TouristSign';
 import logger from '../../utils/Logger';
 
 const log = logger.scope('HikingRouteTable');
 
-export default function HikingRouteTable({ selectedWays, selectedRelations, gpxTime, setSelectedWaysView, onSetVisited }) {
+export default function HikingRouteTable({
+  selectedWays,
+  selectedRelations,
+  gpxTime,
+  setSelectedWaysView,
+  onSetVisited
+}) {
 
   const [viewIds, setViewIds] = useState(new Set());
   const [selectedDate, setSelectedDate] = useState(() => new Date().toISOString().slice(0, 10));
 
-  // Ha új a selectedWays (pl. más útvonalat választottunk), 
-  // állítsuk vissza az alapértelmezett (nem látogatott) szettre
+  // Korábban látogatott utak alapértelmezett kijelölése
   useEffect(() => {
     const initial = new Set(
       selectedWays.features
         .filter(f => f.properties.visited === false)
         .map(f => f.id)
     );
+
     setViewIds(initial);
   }, [selectedWays]);
 
-  // A viewIds alapján állítjuk elő a selectedWaysView-t
+  // A kijelölt utak megjelenítése a térképen
   useEffect(() => {
     const filtered = selectedWays.features.filter(f => viewIds.has(f.id));
 
-    setSelectedWaysView(filtered.length > 0
-      ? { ...selectedWays, features: filtered }
-      : null
+    setSelectedWaysView(
+      filtered.length > 0
+        ? { ...selectedWays, features: filtered }
+        : null
     );
   }, [selectedWays, viewIds, setSelectedWaysView]);
 
+  // GPX dátum átvétele
   useEffect(() => {
     if (!gpxTime) return;
 
@@ -47,37 +56,33 @@ export default function HikingRouteTable({ selectedWays, selectedRelations, gpxT
 
     setViewIds(prev => {
       const next = new Set(prev);
+
       if (next.has(id)) {
         next.delete(id);
       } else {
         next.add(id);
       }
+
       return next;
     });
   }
 
   function handleSelectClick() {
-    const initial = new Set(
-      selectedWays.features.map(f => f.id)
-    );
-    setViewIds(initial);   
+    setViewIds(new Set(selectedWays.features.map(f => f.id)));
   }
 
   return (
     <div>
       <div>
-        {/* ide kell majd egy turistajel rajzoló */}
+        {/* Turistajelek */}
         {selectedRelations?.map((rel, i) => {
           const code = rel.properties?.jel;
           const sign = TOURIST_SIGNS[code];
 
           return (
-            <span key={rel.id ?? i} style={{margin: "2px"} }>
-              {!sign && (
-                <span>
-                  {code}
-                </span>
-              )}
+            <span key={rel.id ?? i} style={{ margin: '2px' }}>
+              {!sign && <span>{code}</span>}
+
               <TouristSign
                 type={sign?.type}
                 color={sign?.color}
@@ -87,19 +92,23 @@ export default function HikingRouteTable({ selectedWays, selectedRelations, gpxT
           );
         })}
       </div>
+
       <table>
         <thead>
           <tr>
-            <th 
+            <th
               onClick={handleSelectClick}
               data-tooltip-id="select-tooltip"
               data-tooltip-content="Minden kijelölés"
-            >#</th>
+            >
+              #
+            </th>
             <th>Név</th>
             <th>Hossz:</th>
             <th>Dátumok</th>
           </tr>
         </thead>
+
         <tbody>
           {selectedWays.features.map((f, i) => (
             <MapTableRow
@@ -114,19 +123,32 @@ export default function HikingRouteTable({ selectedWays, selectedRelations, gpxT
         </tbody>
       </table>
 
-      <Tooltip id="select-tooltip" className='hikingTooltip' place="bottom"/>
+      <Tooltip
+        id="select-tooltip"
+        className="hikingTooltip"
+        place="bottom"
+      />
 
-      <div style={{ marginTop: "12px", display: "flex", gap: "8px", alignItems: "center" }}>
+      <div
+        style={{
+          marginTop: '12px',
+          display: 'flex',
+          gap: '8px',
+          alignItems: 'center'
+        }}
+      >
         <label htmlFor="dateSelect">Dátum:</label>
+
         <input
-          className='dateInput'
+          className="dateInput"
           id="dateSelect"
           type="date"
           value={selectedDate}
-          onChange={(e) => setSelectedDate(e.target.value)}
+          onChange={e => setSelectedDate(e.target.value)}
         />
+
         <button
-          className='btn'
+          className="btn"
           onClick={() => onSetVisited(selectedDate)}
         >
           OK
@@ -139,26 +161,68 @@ export default function HikingRouteTable({ selectedWays, selectedRelations, gpxT
 function MapTableRow({ index, feature, isInView, visited, onRowClick }) {
   const { properties } = feature;
 
+  const dates = properties.visitedDates ?? [];
+
+  const [showAllDates, setShowAllDates] = useState(false);
+
+  const latestDate = dates.at(-1);
+  const olderDates = dates.slice(0, -1);
+
   return (
-    <tr 
-      onClick={() => { onRowClick?.(feature); }}
-      style={{ cursor: "pointer" }}
-      className={isInView ? properties.visited ? 'row-selectedVisited': 'row-selected' : ''}
+    <tr
+      onClick={() => onRowClick?.(feature)}
+      style={{ cursor: 'pointer' }}
+      className={
+        isInView
+          ? properties.visited
+            ? 'row-selectedVisited'
+            : 'row-selected'
+          : ''
+      }
     >
-      <td className={visited ? 'row-visited' : ''}>{index}</td>
+      <td className={visited ? 'row-visited' : ''}>
+        {index}
+      </td>
+
       <td>{properties.originalId ?? '-'}</td>
+
       <td>
-        {((properties.length ?? properties.distance) / 1000).toLocaleString("hu-HU", {
+        {((properties.length ?? properties.distance) / 1000).toLocaleString('hu-HU', {
           minimumFractionDigits: 1,
           maximumFractionDigits: 2,
         })} km
       </td>
+
       <td>
-          <span className="visited-dates">
-            {(properties.visitedDates ?? []).slice(-1).join('\n')}
-            {(properties.visitedDates ?? []).length > 1 &&
-              ` +${(properties.visitedDates ?? []).length - 1}`}
-          </span>
+        <span className="visited-dates">
+          {latestDate}
+
+          {olderDates.length > 0 && (
+            <>
+              {' '}
+              <button
+                type="button"
+                className="date-expand-btn"
+                onClick={e => {
+                  e.stopPropagation();
+                  setShowAllDates(prev => !prev);
+                }}
+              >
+                {showAllDates ? '−' : `+${olderDates.length}`}
+              </button>
+            </>
+          )}
+
+          {showAllDates && (
+            <span className="older-dates">
+            {olderDates.map((date, i) => (
+              <span key={`${date}-${i}`}>
+                {date}
+              </span>
+            ))}
+            </span>
+          )}
+        </span>
       </td>
     </tr>
   );

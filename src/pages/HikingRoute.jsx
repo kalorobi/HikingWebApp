@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
-import { useParams, Navigate, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate} from 'react-router-dom';
 import './styles/HikingRoute.css';
 import { useGeojson } from '../components/hikingRoute/useGeojson';
 import { resolveMountain } from '../utils/mountains';
@@ -16,12 +16,22 @@ import LoadingOverlay from '../components/common/LoadingOverlay';
 
 export default function HikingRoute(){
     // /hikingRoute/:mountain - ez határozza meg, melyik hegység adataival dolgozunk
+    const navigate = useNavigate();
     const { mountain: mountainParam } = useParams();
+
     const resolvedMountain = resolveMountain(mountainParam);
+    const defaultMountain = resolveMountain("Matra");
 
     const mountain = resolvedMountain?.id
         ? resolvedMountain
-        : resolveMountain("Matra");
+        : defaultMountain;
+
+    // Ismeretlen hegység esetén átirányítás az alapértelmezett hegységre
+    useEffect(() => {
+        if (!resolvedMountain?.id && defaultMountain?.id) {
+            navigate(`/hikingRoute/${defaultMountain.id}`, { replace: true });
+        }
+    }, [resolvedMountain, defaultMountain, navigate]);
 
     //Térképen kijelölt szakasz
     const [selectedFeatureId, setSelectedFeatureId] = useState(null);
@@ -34,7 +44,7 @@ export default function HikingRoute(){
     };
 
     //Supabase storage-ből letöltött geojson (az adott hegységé)
-    const { geojson, loading, error, setVisited, cutWay, undoLastEdit,
+    const { geojson, editedGeojson, loading, error, setVisited, cutWay, undoLastEdit,
         syncToSupabase, pendingEditsCount, forceRefresh, addGpx } = useGeojson(mountain?.id ?? null);
 
     const usedGpxNames = geojson?.metadata?.gpxes?.map(g => g.name) ?? [];
@@ -96,6 +106,25 @@ export default function HikingRoute(){
         }
     };
 
+    const handleSync = async () => {
+        try {
+            await syncToSupabase();
+                askConfirm(
+                    'Feltöltés',
+                    `${mountain.label} adatai sikeresen feltöltve.`,
+                    () => {},
+                    false
+                );
+        } catch (e) {
+            askConfirm(
+                'Hiba',
+                `A feltöltés nem sikerült: ${e?.message ?? e}`,
+                () => {},
+                false
+            );
+        }
+    };
+
     const handleCloseConfirm = () => {
         setConfirmState(null);
     }
@@ -130,6 +159,7 @@ export default function HikingRoute(){
                     <HikingRouteMap 
                         mountain={mountain}
                         geojson={geojson}
+                        editedGeojson={editedGeojson}
                         gpxGeojson={gpxGeojson}
                         selectedWays={selectedWays}
                         selectedWaysView={selectedWaysView}
@@ -200,7 +230,7 @@ export default function HikingRoute(){
                                     'Feltöltés',
                                     `${mountain.label} adatainak feltöltése az adatbázisba?
                                     A helyi adatbázisban ${pendingEditsCount} módosítás van.`,
-                                    syncToSupabase
+                                    handleSync
                                 ) 
                                 : undefined 
                             }

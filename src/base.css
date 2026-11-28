@@ -21,6 +21,9 @@
   --color-denim:       #3D5A73;
   --color-frost:       #DCE8E8;
 
+  --color-plum:        #8E3B63;
+  --color-heather:     #C77DA5;
+
   --text-primary:      var(--color-text);
   --text-secondary:    var(--color-light);
   --text-inverse:      var(--color-dark);

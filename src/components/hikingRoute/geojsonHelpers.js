@@ -311,3 +311,47 @@ export function isToday(dateString) {
     d.getDate() === now.getDate()
   );
 }
+
+// A pending edit-ek által érintett feature-ök FeatureCollection-je (a már
+// alkalmazott állapotból), vagy null, ha nincs ilyen.
+// Egy feature érintett, ha az id-ja VAGY bármelyik "szülő" id-ja (a _a/_b
+// végződéseket lefaragva) szerepel valamelyik feature-szintű edit featureId-jában.
+// Minden feature kap egy properties.editKind mezőt: 'cut' (ha a vágás is érintette),
+// különben 'visited' - ezzel a térképen szín szerint is megkülönböztethető.
+export function getEditedFeatures(geojson, edits) {
+  if (!geojson) return null;
+
+  const typesById = new Map();
+  for (const e of edits) {
+    if (e.type === 'ADD_GPX') continue; // nem feature-szintű
+    const key = String(e.featureId);
+    if (!typesById.has(key)) typesById.set(key, new Set());
+    typesById.get(key).add(e.type);
+  }
+  if (typesById.size === 0) return null;
+
+  const features = [];
+  for (const f of geojson.features) {
+    const types = new Set();
+    let current = String(f.id);
+
+    while (true) {
+      typesById.get(current)?.forEach((t) => types.add(t));
+      const match = /^(.+)_(?:a|b)$/.exec(current);
+      if (!match) break;
+      current = match[1];
+    }
+
+    if (types.size === 0) continue;
+
+    features.push({
+      ...f,
+      properties: {
+        ...f.properties,
+        editKind: types.has('CUT_WAY') ? 'cut' : 'visited'
+      }
+    });
+  }
+
+  return features.length > 0 ? { type: 'FeatureCollection', features } : null;
+}

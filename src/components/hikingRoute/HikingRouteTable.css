@@ -33,3 +33,25 @@ td {
   padding: var(--space-1) var(--space-1);
   font-size: var(--text-sm);
 }
+
+.date-expand-btn {
+  border: none;
+  background: transparent;
+  color: var(--color-moss);
+  cursor: pointer;
+  font-weight: bold;
+  padding: 0 3px;
+  font-size: inherit;
+}
+
+.date-expand-btn:hover {
+  text-decoration: underline;
+}
+
+.older-dates {
+  display: flex;
+  flex-direction: column;
+  margin-top: 4px;
+  font-size: 0.9em;
+  opacity: 0.8;
+}
