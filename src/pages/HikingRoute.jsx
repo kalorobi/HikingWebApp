@@ -13,6 +13,7 @@ import ConfirmDialog from '../components/common/ConfirmDialog';
 import GpxDialog from '../components/hikingRoute/GpxDialog';
 import { downloadGpx } from '../services/supabase/storageGpx';
 import LoadingOverlay from '../components/common/LoadingOverlay';
+import HikingRouteStat from '../components/hikingRoute/HikingRouteStat';
 
 export default function HikingRoute(){
     // /hikingRoute/:mountain - ez határozza meg, melyik hegység adataival dolgozunk
@@ -25,6 +26,8 @@ export default function HikingRoute(){
     const mountain = resolvedMountain?.id
         ? resolvedMountain
         : defaultMountain;
+
+    const [showStats, setShowStats] = useState(false);
 
     // Ismeretlen hegység esetén átirányítás az alapértelmezett hegységre
     useEffect(() => {
@@ -259,13 +262,7 @@ export default function HikingRoute(){
                 <span>Betöltött gpx: {gpxGeojson?.features[0]?.properties.name ?? '-'}</span>
                 <Icon name='info' scale={0.8}
                     onClick={() => 
-                        askConfirm(
-                            'Információk',
-                            `Hegység: ${mountain.label}
-                            Utolsó gpx: ${geojson?.metadata?.gpxes?.at(-1)?.name ?? '-'}
-                            Geojson alap: ${geojson?.metadata?.created_at ?? '-'}`,
-                            handleCloseConfirm,
-                        )
+                        setShowStats(true)
                     }
                     color='#F2E7D5'
                     style={{marginLeft: 'auto'}}
@@ -274,6 +271,10 @@ export default function HikingRoute(){
         </div>
 
         <LoadingOverlay open={loading} />
+
+        {showStats && (
+            <HikingRouteStat geojson={geojson} onClose={() => setShowStats(false)} />
+        )}
 
         <ConfirmDialog
             open={!!confirmState}

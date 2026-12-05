@@ -1,6 +1,8 @@
 import { supabase } from "../SupabaseClient";
 import logger from "../../utils/Logger";
 
+//import { repairRelationWays } from "../../components/hikingRoute/geojsonHelpers";
+
 const log = logger.scope("HikigRouteSupabase");
 
 const BUCKET = 'hikingRoute';
@@ -40,6 +42,8 @@ export async function downloadGeojson(region) {
   }
   const text = await data.text();
   log.info(`Geojson was downloaded (${path})`);
+  
+  //return repairRelationWays(JSON.parse(text));
   return JSON.parse(text);
 }
 
