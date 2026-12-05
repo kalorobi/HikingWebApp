@@ -48,6 +48,25 @@ function splitLineString(coords, pointIndex) {
   return [firstCoords, secondCoords];
 }
 
+// vágás után a relation-ök ways tömbjében a régi way id-t a két új darab id-jére cseréli,
+// ugyanazon a pozíción, hogy a szakaszok sorrendje megmaradjon.
+// Többszörös vágásnál is működik: "way123_a" helyére "way123_a_a", "way123_a_b" kerül.
+function replaceWayInRelations(features, oldId, newIds) {
+  const oldKey = String(oldId);
+  return features.map((f) => {
+    if (f.properties?.type !== 'relation') return f;
+    const ways = f.properties.ways;
+    if (!Array.isArray(ways) || !ways.some((w) => String(w) === oldKey)) return f;
+    return {
+      ...f,
+      properties: {
+        ...f.properties,
+        ways: ways.flatMap((w) => (String(w) === oldKey ? newIds : [w]))
+      }
+    };
+  });
+}
+
 export function applyEdit(geojson, edit) {
   // ADD_GPX: nem feature-szintű módosítás, hanem a geojson gyökerén lévő
   // metadata.gpxes tömböt bővíti egy { name, date } bejegyzéssel - ezért a
@@ -71,96 +90,107 @@ export function applyEdit(geojson, edit) {
     };
   }
 
+  // az elsődleges azonosító a feature.id (OSM eredetű); a properties.uid csak a
+  // MapLibre kattintáskezeléshez injektált belső mező, edit-matchinghez NEM használjuk
+  const features = geojson.features.flatMap((f) => {
+    if (f.id !== edit.featureId) return [f];
+
+    if (edit.type === 'SET_VISITED') {
+      const prevDates = f.properties.visitedDates ?? [];
+      const date = edit.payload.date;
+
+      // duplikátum elkerülése: ha ugyanaz a dátum már szerepel, nem adjuk hozzá újra
+      const nextDates = date && !prevDates.includes(date)
+        ? [...prevDates, date]
+        : prevDates;
+
+      return [{
+        ...f,
+        properties: {
+          ...f.properties,
+          visited: edit.payload.visited,
+          visitedDates: nextDates
+        }
+      }];
+    }
+
+    if (edit.type === 'CUT_WAY') {
+      const { pointIndex } = edit.payload;
+      const coords = f.geometry?.coordinates;
+
+      const isValidSplit =
+        f.geometry?.type === 'LineString' &&
+        Array.isArray(coords) &&
+        pointIndex > 0 &&
+        pointIndex < coords.length - 1;
+
+      if (!isValidSplit) {
+        // érvénytelen vágási pont (végpont, vagy nem LineString): nincs mit tenni,
+        // a feature változatlanul megmarad
+        return [f];
+      }
+
+      const [firstCoords, secondCoords] = splitLineString(coords, pointIndex);
+
+      // az eredeti OSM id-ből képzünk két ÚJ, egymástól és mindentől eltérő id-t.
+      // fontos: ez determinisztikus (mindig ugyanaz a bemenetre), mert a mergedGeojson
+      // minden renderkor újraszámolódik a baseGeojson-ból (applyAllEdits reduce)
+      const firstId = `${f.id}_a`;
+      const secondId = `${f.id}_b`;
+
+      const baseProps = {
+        ...f.properties,
+        parentId: f.id,
+        parentOriginalId: f.properties.originalId,
+      };
+
+      const firstLength = length(lineString(firstCoords), { units: "meters" });
+      const secondLength = length(lineString(secondCoords), { units: "meters" });
+
+      const firstFeature = {
+        ...f,
+        id: firstId,
+        properties: {
+          ...baseProps,
+          uid: `${f.properties.uid}_a`,
+          // ugyanaz a formázó logika, mint az injectIds-ben - nested vágásnál is
+          // konzisztens marad (pl. "way123 (1.2)"), nincs string-konkatenációs duplázódás
+          originalId: formatOriginalId(firstId),
+          length: firstLength
+        },
+        geometry: { type: 'LineString', coordinates: firstCoords }
+      };
+
+      const secondFeature = {
+        ...f,
+        id: secondId,
+        properties: {
+          ...baseProps,
+          uid: `${f.properties.uid}_b`,
+          originalId: formatOriginalId(secondId),
+          length: secondLength
+        },
+        geometry: { type: 'LineString', coordinates: secondCoords }
+      };
+
+      return [firstFeature, secondFeature];
+    }
+
+    return [f];
+  });
+
+  if (edit.type !== 'CUT_WAY') return { ...geojson, features };
+
+  // vágás után a relation-ök properties.ways tömbjét is frissítjük: a régi id helyére
+  // a két új darab kerül. Csak akkor, ha a vágás ténylegesen lefutott (érvénytelen
+  // pointIndex esetén a flatMap no-op volt, és a relation-ök maradnak változatlanok).
+  const firstId = `${edit.featureId}_a`;
+  const secondId = `${edit.featureId}_b`;
+  if (!features.some((f) => f.id === firstId)) return { ...geojson, features };
+
   return {
     ...geojson,
-    // az elsődleges azonosító a feature.id (OSM eredetű); a properties.uid csak a
-    // MapLibre kattintáskezeléshez injektált belső mező, edit-matchinghez NEM használjuk
-    features: geojson.features.flatMap((f) => {
-      if (f.id !== edit.featureId) return [f];
-
-      if (edit.type === 'SET_VISITED') {
-        const prevDates = f.properties.visitedDates ?? [];
-        const date = edit.payload.date;
-
-        // duplikátum elkerülése: ha ugyanaz a dátum már szerepel, nem adjuk hozzá újra
-        const nextDates = date && !prevDates.includes(date)
-          ? [...prevDates, date]
-          : prevDates;
-
-        return [{
-          ...f,
-          properties: {
-            ...f.properties,
-            visited: edit.payload.visited,
-            visitedDates: nextDates
-          }
-        }];
-      }
-
-      if (edit.type === 'CUT_WAY') {
-        const { pointIndex } = edit.payload;
-        const coords = f.geometry?.coordinates;
-
-        const isValidSplit =
-          f.geometry?.type === 'LineString' &&
-          Array.isArray(coords) &&
-          pointIndex > 0 &&
-          pointIndex < coords.length - 1;
-
-        if (!isValidSplit) {
-          // érvénytelen vágási pont (végpont, vagy nem LineString): nincs mit tenni,
-          // a feature változatlanul megmarad
-          return [f];
-        }
-
-        const [firstCoords, secondCoords] = splitLineString(coords, pointIndex);
-
-        // az eredeti OSM id-ből képzünk két ÚJ, egymástól és mindentől eltérő id-t.
-        // fontos: ez determinisztikus (mindig ugyanaz a bemenetre), mert a mergedGeojson
-        // minden renderkor újraszámolódik a baseGeojson-ból (applyAllEdits reduce)
-        const firstId = `${f.id}_a`;
-        const secondId = `${f.id}_b`;
-
-        const baseProps = {
-          ...f.properties,
-          parentId: f.id,
-          parentOriginalId: f.properties.originalId,
-        };
-
-        const firstLength = length(lineString(firstCoords), { units: "meters" });
-        const secondLength = length(lineString(secondCoords), { units: "meters" });
-
-        const firstFeature = {
-          ...f,
-          id: firstId,
-          properties: {
-            ...baseProps,
-            uid: `${f.properties.uid}_a`,
-            // ugyanaz a formázó logika, mint az injectIds-ben - nested vágásnál is
-            // konzisztens marad (pl. "way123 (1.2)"), nincs string-konkatenációs duplázódás
-            originalId: formatOriginalId(firstId),
-            length: firstLength
-          },
-          geometry: { type: 'LineString', coordinates: firstCoords }
-        };
-
-        const secondFeature = {
-          ...f,
-          id: secondId,
-          properties: {
-            ...baseProps,
-            uid: `${f.properties.uid}_b`,
-            originalId: formatOriginalId(secondId),
-            length: secondLength
-          },
-          geometry: { type: 'LineString', coordinates: secondCoords }
-        };
-
-        return [firstFeature, secondFeature];
-      }
-
-      return [f];
-    })
+    features: replaceWayInRelations(features, edit.featureId, [firstId, secondId])
   };
 }
 
@@ -264,6 +294,20 @@ export function validateGeojsonAgainstEdits(geojson, edits) {
         `ellenőrizd, hogy a vágási pont belső vertex volt-e, és a way még létezett-e a vágáskor.`
       );
     }
+
+    // a relation-ök properties.ways tömbjében nem maradhat hivatkozás az elvágott
+    // (már nem létező) eredeti way-re - ezt az applyEdit cseréli le a két új darabra
+    const staleRelations = geojson.features.filter(
+      (f) =>
+        f.properties?.type === 'relation' &&
+        (f.properties.ways ?? []).some((w) => String(w) === String(edit.featureId))
+    );
+    if (staleRelations.length > 0) {
+      problems.push(
+        `Elavult relation hivatkozás: ${edit.featureId} még szerepel ezekben: ` +
+        staleRelations.map((r) => r.properties.name || r.id).join(', ')
+      );
+    }
   }
 
   // ADD_GPX edit-ek ellenőrzése: minden feldolgozott gpx nevének (a hozzá tartozó
@@ -354,4 +398,39 @@ export function getEditedFeatures(geojson, edits) {
   }
 
   return features.length > 0 ? { type: 'FeatureCollection', features } : null;
+}
+
+export function repairRelationWays(geojson) {
+  const ids = new Set(
+    geojson.features.filter((f) => f.properties?.type === 'way').map((f) => String(f.id))
+  );
+
+  // minden vágott way összes "őse" (way123_a_b -> way123_a, way123)
+  const ancestors = new Set();
+  for (const id of ids) {
+    let current = id;
+    let match;
+    while ((match = /^(.+)_(?:a|b)$/.exec(current))) {
+      current = match[1];
+      ancestors.add(current);
+    }
+  }
+
+  const exists = (id) => ids.has(id) || ancestors.has(id);
+
+  const resolve = (id) => {
+    if (ids.has(id)) return [id];
+    // ha nincs leszármazottja, a way tényleg hiányzik: a hivatkozás marad (⚠)
+    if (!ancestors.has(id)) return [id];
+    return [`${id}_a`, `${id}_b`].filter(exists).flatMap(resolve);
+  };
+
+  return {
+    ...geojson,
+    features: geojson.features.map((f) => {
+      if (f.properties?.type !== 'relation') return f;
+      const ways = (f.properties.ways ?? []).flatMap((w) => resolve(String(w)));
+      return { ...f, properties: { ...f.properties, ways } };
+    })
+  };
 }
