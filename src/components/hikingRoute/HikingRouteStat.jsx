@@ -110,6 +110,34 @@ function computeStats(geojson) {
   };
 }
 
+/* ---------- Metadata (GEOJSON szakasz) ---------- */
+
+// Dátum -> yyyy-mm-dd. A már ilyen formátumú szöveget érintetlenül hagyja,
+// az ISO időbélyeget helyi idő szerint alakítja át. Ha nem értelmezhető, az eredetit adja vissza.
+function formatDate(value) {
+  if (!value) return "–";
+  const str = String(value);
+  if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return str;
+  const d = new Date(str);
+  if (Number.isNaN(d.getTime())) return str;
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+function getMetadata(geojson) {
+  const meta = geojson?.metadata ?? null;
+  const gpxes = (Array.isArray(meta?.gpxes) ? meta.gpxes : []).map((g, i) => ({
+    key: `${g.name ?? "gpx"}-${i}`,
+    name: g.name || "–",
+    date: g.date ? formatDate(g.date) : "",
+  }));
+  return {
+    hasMetadata: Boolean(meta),
+    createdAt: meta?.created_at ? formatDate(meta.created_at) : null,
+    gpxes,
+  };
+}
+
 /* ---------- Segédek a megjelenítéshez ---------- */
 
 const formatKm = (m) =>
@@ -133,6 +161,25 @@ function ProgressBar({ pct, small = false }) {
   );
 }
 
+// Összecsukható szakasz fejléccel
+function Accordion({ title, info, open, onToggle, children }) {
+  return (
+    <div className="ts-accordion">
+      <button
+        type="button"
+        className="ts-accordion__head"
+        aria-expanded={open}
+        onClick={onToggle}
+      >
+        <span className="ts-accordion__title">{title}</span>
+        {info && <span className="ts-accordion__info">{info}</span>}
+        <span className="ts-accordion__chevron">{open ? "▾" : "▸"}</span>
+      </button>
+      {open && <div className="ts-accordion__body">{children}</div>}
+    </div>
+  );
+}
+
 const COLUMNS = [
   { key: "jel", label: "Jel" },
   { key: "name", label: "Turistaút" },
@@ -142,12 +189,24 @@ const COLUMNS = [
   { key: "lastVisit", label: "Utolsó bejárás" },
 ];
 
+const GPX_COLUMNS = [
+  { key: "name", label: "GPX" },
+  { key: "date", label: "Dátum" },
+];
+
 /* ---------- Komponens ---------- */
 
 export default function HikingRouteStat({ geojson, onClose }) {
   const stats = useMemo(() => computeStats(geojson), [geojson]);
+  const meta = useMemo(() => getMetadata(geojson), [geojson]);
+
+  const [openTrails, setOpenTrails] = useState(false);
+  const [openGeojson, setOpenGeojson] = useState(false);
+
   // alapértelmezett rendezés: bejárási arány szerint növekvő (a legkevésbé bejárt elöl)
   const [sort, setSort] = useState({ key: "pct", dir: 1 });
+  // GPX lista: legfrissebb elöl
+  const [gpxSort, setGpxSort] = useState({ key: "date", dir: -1 });
 
   // Esc billentyűre is bezár
   useEffect(() => {
@@ -171,8 +230,20 @@ export default function HikingRouteStat({ geojson, onClose }) {
     });
   }, [stats.rows, sort]);
 
+  const sortedGpxes = useMemo(() => {
+    const { key, dir } = gpxSort;
+    return [...meta.gpxes].sort((a, b) => {
+      const cmp = String(a[key]).localeCompare(String(b[key]), "hu");
+      if (cmp !== 0) return cmp * dir;
+      return a.name.localeCompare(b.name, "hu");
+    });
+  }, [meta.gpxes, gpxSort]);
+
   const toggleSort = (key) =>
     setSort((s) => (s.key === key ? { key, dir: -s.dir } : { key, dir: 1 }));
+
+  const toggleGpxSort = (key) =>
+    setGpxSort((s) => (s.key === key ? { key, dir: -s.dir } : { key, dir: 1 }));
 
   return (
     <div className="ts-overlay" onClick={onClose}>
@@ -186,7 +257,7 @@ export default function HikingRouteStat({ geojson, onClose }) {
         <header className="ts-header">
           <h2 id="ts-title">Statisztika</h2>
           <button className="ts-button" onClick={onClose}>
-            Ok
+            OK
           </button>
         </header>
 
@@ -211,58 +282,111 @@ export default function HikingRouteStat({ geojson, onClose }) {
           </p>
         </section>
 
-        <section className="ts-table-wrap">
-          {stats.rows.length === 0 ? (
-            <p className="ts-note">Nincs turistaút az adatokban.</p>
-          ) : (
-            <table className="ts-table">
-              <thead>
-                <tr>
-                  {COLUMNS.map((c) => (
-                    <th
-                      key={c.key}
-                      className={c.numeric ? "ts-num" : ""}
-                      onClick={() => toggleSort(c.key)}
-                    >
-                      {c.label}
-                      {sort.key === c.key && (sort.dir === 1 ? " ▲" : " ▼")}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {sortedRows.map((r) => (
-                  <tr key={r.id}>
-                    <td>
-                      {r.jel && (
-                        <span className="ts-jel" style={{ borderColor: jelColor(r.jel) }}>
-                          {r.jel}
-                        </span>
-                      )}
-                    </td>
-                    <td>
-                      {r.name}
-                      {r.missing > 0 && (
-                        <span
-                          className="ts-warn"
-                          title={`${r.missing} hivatkozott szakasz hiányzik a fájlból`}
-                        >
-                          {" "}⚠
-                        </span>
-                      )}
-                    </td>
-                    <td className="ts-num">{formatKm(r.length)}</td>
-                    <td className="ts-num">{formatKm(r.visited)}</td>
-                    <td className="ts-num ts-pct-cell">
-                      <ProgressBar pct={r.pct} small />
-                      <span>{formatPct(r.pct)}</span>
-                    </td>
-                    <td>{r.lastVisit ?? "–"}</td>
+        <section className="ts-sections">
+          {/* ---- TURISTAUTAK ---- */}
+          <Accordion
+            title="TURISTAUTAK"
+            info={`${stats.rows.length} db`}
+            open={openTrails}
+            onToggle={() => setOpenTrails((o) => !o)}
+          >
+            {stats.rows.length === 0 ? (
+              <p className="ts-note">Nincs turistaút az adatokban.</p>
+            ) : (
+              <table className="ts-table">
+                <thead>
+                  <tr>
+                    {COLUMNS.map((c) => (
+                      <th
+                        key={c.key}
+                        className={c.numeric ? "ts-num" : ""}
+                        onClick={() => toggleSort(c.key)}
+                      >
+                        {c.label}
+                        {sort.key === c.key && (sort.dir === 1 ? " ▲" : " ▼")}
+                      </th>
+                    ))}
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
+                </thead>
+                <tbody>
+                  {sortedRows.map((r) => (
+                    <tr key={r.id}>
+                      <td>
+                        {r.jel && (
+                          <span className="ts-jel" style={{ borderColor: jelColor(r.jel) }}>
+                            {r.jel}
+                          </span>
+                        )}
+                      </td>
+                      <td>
+                        {r.name}
+                        {r.missing > 0 && (
+                          <span
+                            className="ts-warn"
+                            title={`${r.missing} hivatkozott szakasz hiányzik a fájlból`}
+                          >
+                            {" "}⚠
+                          </span>
+                        )}
+                      </td>
+                      <td className="ts-num">{formatKm(r.length)}</td>
+                      <td className="ts-num">{formatKm(r.visited)}</td>
+                      <td className="ts-num ts-pct-cell">
+                        <ProgressBar pct={r.pct} small />
+                        <span>{formatPct(r.pct)}</span>
+                      </td>
+                      <td>{r.lastVisit ?? "–"}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </Accordion>
+
+          {/* ---- GEOJSON ---- */}
+          <Accordion
+            title="GEOJSON"
+            info={meta.createdAt ? `létrehozva: ${meta.createdAt}` : null}
+            open={openGeojson}
+            onToggle={() => setOpenGeojson((o) => !o)}
+          >
+            {!meta.hasMetadata ? (
+              <p className="ts-note">A fájl nem tartalmaz metadata részt.</p>
+            ) : (
+              <>
+                <div className="ts-meta">
+                  <span className="ts-label">Létrehozva</span>
+                  <span className="ts-value">{meta.createdAt ?? "–"}</span>
+                </div>
+
+                {meta.gpxes.length === 0 ? (
+                  <p className="ts-note">Még nincs feldolgozott GPX.</p>
+                ) : (
+                  <table className="ts-table">
+                    <thead>
+                      <tr>
+                        {GPX_COLUMNS.map((c) => (
+                          <th key={c.key} onClick={() => toggleGpxSort(c.key)}>
+                            {c.label}
+                            {gpxSort.key === c.key && (gpxSort.dir === 1 ? " ▲" : " ▼")}
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {sortedGpxes.map((g) => (
+                        <tr key={g.key}>
+                          <td>{g.name}</td>
+                          <td>{g.date || "–"}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                )}
+                <p className="ts-note">{meta.gpxes.length} feldolgozott GPX</p>
+              </>
+            )}
+          </Accordion>
         </section>
       </div>
     </div>

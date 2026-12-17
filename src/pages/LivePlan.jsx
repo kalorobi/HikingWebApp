@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState} from 'react';
+import { useEffect, useRef, useState, useMemo} from 'react';
 import { useNavigate } from 'react-router-dom';
 import './styles/LivePlan.css'
 import { fetchAllPlannedRoutes } from '../services/supabase/fetchAllPlannedRoutes';
@@ -9,8 +9,21 @@ import { useCurrentLiveUserId } from '../services/query/livePlanQuery/useCurrent
 import { useAuth } from '../services/auth/AuthContext';
 import { Icon } from '../assets/ikons/MapIcons';
 import logger from '../utils/Logger';
+import length from '@turf/length';
 
 const log = logger.scope('LivePlan');
+
+function getLengthKm(geojson) {
+    if (!geojson) return null;
+    try {
+        // ha az oszlop text típusú, stringként jön vissza
+        const data = typeof geojson === 'string' ? JSON.parse(geojson) : geojson;
+        return length(data, { units: 'kilometers' });
+    } catch (err) {
+        log.warn('Nem sikerült kiszámolni a hosszt', err);
+        return null;
+    }
+}
 
 export default function LivePlan(){
     const navigate = useNavigate();
@@ -20,6 +33,11 @@ export default function LivePlan(){
     const { data: liveUserId, isLoading: isUserLoading } = useCurrentLiveUserId();
 
     const [selectedPlan, setSelectedPlan] = useState(null);
+
+    const plansWithLength = useMemo(
+        () => plans.map(plan => ({ ...plan, length: getLengthKm(plan.geojson) })),
+        [plans]
+    );
 
     useEffect(() => {
         if (isUserLoading || !liveUserId) return;
@@ -40,6 +58,7 @@ export default function LivePlan(){
         navigate('/login', { replace: true });
     }
 
+
     return (
         <div className='planBox'>
             <div className='header'>
@@ -59,7 +78,7 @@ export default function LivePlan(){
                 </div>
                 <div className='planViewBox'>
                     <LivePlanTable 
-                        planedRoutes={plans}
+                        planedRoutes={plansWithLength}
                         setSelectedPlan={setSelectedPlan}
                     />
                 </div>
