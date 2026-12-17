@@ -9,3 +9,56 @@
     white-space: normal; /* itt engedjük a sortörést */
     word-wrap: break-word;
 }
+
+/* a th alapból félkövér, ezért normálra állítjuk */
+.plan_table th {
+    font-weight: normal;
+    cursor: pointer;
+    user-select: none;
+}
+
+.plan_table th.plan_th_sorted {
+    font-weight: bold;
+}
+
+/* előre lefoglalja a félkövér felirat szélességét, így nem ugrálnak az oszlopok */
+.plan_table th::after {
+    content: attr(data-label);
+    display: block;
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
+    font-weight: bold;
+}
+
+/* a táblázat a saját dobozán belül görög, nem az egész oldal */
+.plan_table_wrapper {
+    flex: 1; /* kitölti a .planViewBox-ot */
+    min-height: 0;
+    min-width: 0;
+    overflow: auto;
+}
+
+/* görgetéskor a táblázat fejléce látható marad */
+.plan_table thead th {
+    position: sticky;
+    top: 0;
+    background-color: var(--color-dark, Canvas); /* a saját háttérszíned */
+}
+
+/* a lenyitott szöveg nem szélesítheti a táblázatot, és csak korlátozottan magas */
+.plan-details {
+    width: 0;
+    min-width: 100%;
+    max-height: 10em;
+    overflow-y: auto;
+    overflow-wrap: anywhere; /* a hosszú linkek is törnek */
+}
+
+/* a linkek egymás alatt */
+.plan-links {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start; /* csak maga a felirat legyen kattintható */
+    gap: 4px;
+}
