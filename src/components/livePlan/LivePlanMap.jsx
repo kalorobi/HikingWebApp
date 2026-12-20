@@ -14,12 +14,26 @@ import logger from '../../utils/Logger';
 
 const log = logger.scope('LivePlanMap');
 
-export default function LivePlanMap({plans, selectedPlan}){
+export default function LivePlanMap({plans, selectedPlan, setSelectedPlan}){
 
     const mapRef = useRef(null);
     const mapPlans = useRef(null);
     const [selectedPoint, setSelectedPoint] = useState(null);
     const [coordinates, setCoordinates] = useState(new Map());
+    const [hovering, setHovering] = useState(false);
+
+    // csak a geojsonnal rendelkező terveknek van vonal-rétege; a kattintható réteg
+    // egy átlátszó, széles vonal, hogy a vékony útvonalat is könnyű legyen eltalálni
+    const hitLayerIds = (plans ?? [])
+        .filter(plan => plan?.geojson?.features?.length > 0)
+        .map(plan => `geojson-hit-${plan.id}`);
+
+    function handleMapClick(e) {
+        const hit = e.features?.find(f => f.layer.id.startsWith('geojson-hit-'));
+        if (!hit) return;
+        const plan = plans.find(p => `geojson-hit-${p.id}` === hit.layer.id);
+        if (plan) setSelectedPlan(plan);
+    }
 
     useEffect(() => {
         if(!plans) return;
@@ -73,6 +87,11 @@ export default function LivePlanMap({plans, selectedPlan}){
        <MapView
             style={{ width: '100%', height: '100%' }}
             reuseMaps ref={mapRef} dragRotate={false}
+            interactiveLayerIds={hitLayerIds}
+            onClick={handleMapClick}
+            onMouseEnter={() => setHovering(true)}
+            onMouseLeave={() => setHovering(false)}
+            cursor={hovering ? 'pointer' : ''}
             onLoad={() => {
                 const map = mapRef.current?.getMap();
                 map?.touchZoomRotate.disableRotation();
@@ -114,6 +133,13 @@ export default function LivePlanMap({plans, selectedPlan}){
                                 'line-color':  plan.is_active? '#7A9E6F': plan.id === selectedPlan?.id ? '#5B8FA8' :'#D4813A',
                                 'line-width': plan.id === selectedPlan?.id ? 5 : 3
                             }}
+                            filter={["==", "$type", "LineString"]}
+                        />
+
+                        <Layer
+                            id={`geojson-hit-${plan.id}`}
+                            type="line"
+                            paint={{'line-color': '#000', 'line-opacity': 0, 'line-width': 16}}
                             filter={["==", "$type", "LineString"]}
                         />
 

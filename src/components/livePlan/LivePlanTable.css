@@ -62,3 +62,11 @@
     align-items: flex-start; /* csak maga a felirat legyen kattintható */
     gap: 4px;
 }
+/* a kijelölt terv sora (a térképen is kiemelt) */
+.plan_table tr.plan_tr_selected td {
+    background-color: rgba(91, 143, 168, 0.35);
+    scroll-margin-top: 2.5em; /* a rögzített fejléc ne takarja */
+}
+.plan_table tr.plan_tr_selected td.plan_td_active {
+    background-color: var(--color-moss);
+}
