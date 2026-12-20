@@ -70,3 +70,22 @@
     flex-direction: row;
   }
 }
+
+.plan-actions {
+  display: flex;
+  gap: 8px;
+  padding-bottom: 8px;
+  flex-shrink: 0;
+}
+
+.plan-actions .btn:disabled {
+  opacity: .45;
+  cursor: default;
+}
+
+@media (max-width: 768px) {
+  .plan-actions {
+    flex-direction: column;
+    padding-right: 8px;
+  }
+}

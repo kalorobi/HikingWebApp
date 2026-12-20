@@ -26,6 +26,28 @@ export function useInsertLivePlanRoute() {
   });
 }
 
+// --- MENTÉS A SZERKESZTŐBŐL (új vagy meglévő terv) ---
+// A useUpdateLivePlanRoute nem írja a mountain mezőt, a szerkesztőben viszont
+// az is módosítható, ezért ez külön hook.
+export function useSaveLivePlanRoute() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({ id, values }) => {
+      const table = supabase.from('live_plan_routes');
+      const query = id ? table.update(values).eq('id', id) : table.insert(values);
+      // single(): ha a jogosultság (RLS) miatt egy sor sem íródott, hibát kapunk
+      const { data, error } = await query.select().single();
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['live-plan-routes'] });
+      queryClient.invalidateQueries({ queryKey: ['mountains'] });
+    },
+  });
+}
+
 // --- UPDATE ---
 export function useUpdateLivePlanRoute() {
   const queryClient = useQueryClient();

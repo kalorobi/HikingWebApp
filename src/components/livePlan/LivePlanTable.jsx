@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import './LivePlanTable.css'
 
 // A táblázat oszlopai: melyik mezőt mutatja, és mi a fejléc felirata
@@ -28,13 +28,20 @@ function comparePlans(a, b, { key, isFlag, direction }) {
     return direction === 'asc' ? result : -result;
 }
 
-function AddRow({ plan, isExpanded, onRowClick }) {
+function AddRow({ plan, isExpanded, isSelected, onRowClick }) {
+    const rowRef = useRef(null);
+
+    // a térképről kijelölt terv sorára görgetünk (a táblázat a saját dobozában görög)
+    useEffect(() => {
+        if (isSelected) rowRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }, [isSelected]);
+
     // ';'-vel elválasztott url-ek; az üres darabokat (pl. záró ';') kihagyjuk
     const links = (plan.link ?? '').split(';').map(url => url.trim()).filter(Boolean);
 
     return (
         <>
-            <tr onClick={() => onRowClick(plan)}>
+            <tr ref={rowRef} className={isSelected ? 'plan_tr_selected' : ''} onClick={() => onRowClick(plan)}>
                 <td>{plan.id}</td><td>{plan.plan_name}</td><td>{plan.mountain}</td>
                 <td>{plan.length != null ? `${plan.length.toFixed(1)} km` : '–'}</td>
                 <td className={plan.is_ready ? 'plan_td_active' :''}>{plan.is_ready? 'x' : '-'}</td>
@@ -63,8 +70,16 @@ function AddRow({ plan, isExpanded, onRowClick }) {
     );
 }
 
-export default function LivePlanTable({planedRoutes, setSelectedPlan}) {
+export default function LivePlanTable({planedRoutes, selectedPlan, setSelectedPlan}) {
     const [expandedId, setExpandedId] = useState(null);
+    const [syncedId, setSyncedId] = useState(null);
+
+    // ha a kijelölés kívülről (a térképről) változik, a sor is kinyílik
+    const selectedId = selectedPlan?.id ?? null;
+    if (selectedId !== syncedId) {
+        setSyncedId(selectedId);
+        setExpandedId(selectedId);
+    }
     const [sort, setSort] = useState({ key: 'id', direction: 'asc' }); // alapból id szerint növekvő
 
     if(!planedRoutes) return null;
@@ -112,6 +127,7 @@ export default function LivePlanTable({planedRoutes, setSelectedPlan}) {
                             key={plan.id}
                             plan={plan}
                             isExpanded={expandedId === plan.id}
+                            isSelected={selectedId === plan.id}
                             onRowClick={handleRowClick}
                         />
                     ))}
