@@ -13,8 +13,13 @@ export default function LiveFooter({geojson, auth}){
         if(!geojson) return;
         const live = geojson.features?.filter(f => f.properties.routeType === 'live-flat')[0];
 
-        if(!live) return;
-        
+        // másik napra váltáskor ne ragadjon be az előző nap értéke
+        if(!live) {
+            setKm(0);
+            setMeter(0);
+            return;
+        }
+
         setKm((live.properties?.summary?.distance / 1000).toFixed(1));
         setMeter(calcUp(live.geometry?.coordinates));
 

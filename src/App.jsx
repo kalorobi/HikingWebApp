@@ -8,6 +8,7 @@ import DashBoard from './pages/DashBoard';
 import LivePlan from './pages/LivePlan';
 import Login from './services/auth/Login';
 import { NotFound } from './pages/NotFound';
+import GpxViewer from './pages/GpxViewer';
 
 import './base.css';
 import VisitorsLog from './services/VisitorsLog';
@@ -37,6 +38,8 @@ function App() {
           <Route path="/test" element={<GeoJsonCompare />} />
 
           <Route path="/login" element={<Login />} />
+
+          <Route path="/gpxViewer" element={<ProtectedRoute><GpxViewer /></ProtectedRoute>} />
 
           <Route
             path="/dashboard"
