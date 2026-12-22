@@ -1,18 +1,35 @@
 //FULL CLAUDE AI - pici szogelessel :)
 import { useMemo } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { useLivePlannedRoutes } from '../../services/query/liveQuery/useLivePlannedRoutes';
-import { useLiveTrackingPoints } from '../../services/query/liveQuery/useLiveTrackedPoints';
+import {
+  useLiveTrackingPoints,
+  useLiveRealtimePoints,
+} from '../../services/query/liveQuery/useLiveTrackedPoints';
 import { useOrsSnappedSegments } from '../live/useOrsSnappedSegments';
 import { segmentHikingRuns } from './hikingSegments';
 
-export function useLiveCoordinates(user_id) {
+// day: a megjelenítendő nap ('YYYY-MM-DD', helyi idő szerint)
+export function useLiveCoordinates(user_id, day) {
+  const queryClient = useQueryClient();
 
   // --- "plan" típusú adat: ritkán változik, a query réteg kezeli a cache-t ---
   const { plannedRoutes } = useLivePlannedRoutes(user_id);
 
-  // --- "live" típusú adat: letöltés + Realtime feliratkozás, a query réteg
+  // --- "live" típusú adat: a kiválasztott nap letöltése; a query réteg
   //     kezeli a cache-t, a dedupe-ot és a fókusz-/reconnect-alapú frissítést ---
-  const { points: rawPoints, isRefetching, refetch } = useLiveTrackingPoints(user_id);
+  const { points: rawPoints, isRefetching } = useLiveTrackingPoints(user_id, day);
+
+  // --- Realtime: az új pontok mindig a mai cache-be érkeznek, függetlenül
+  //     attól, melyik napot nézzük ---
+  useLiveRealtimePoints(user_id);
+
+  // Frissítés gomb: a felhasználó minden napját (mai + megjelenített) és a
+  // naplistát is újratölti, így a "ma még nincs adat" állapot is feloldódhat
+  const refetch = () => Promise.all([
+    queryClient.invalidateQueries({ queryKey: ['livePoints', user_id] }),
+    queryClient.invalidateQueries({ queryKey: ['liveDays', user_id] }),
+  ]);
 
   // -------------------------
   // Nyers DB sorokból GeoJSON Point feature-öket építünk (timeLabel-lel) -
