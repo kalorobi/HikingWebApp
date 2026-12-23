@@ -57,6 +57,23 @@
   --radius-2xl:  24px;
   --radius-full: 9999px;
 
+  /* Szerepkör szerinti lekerekítés: itt egy helyen állítható */
+  --radius-control: var(--radius-md);   /* gombok, beviteli mezők */
+  --radius-panel:   var(--radius-lg);   /* dialógusok, kártyák */
+
+  /* Beviteli mezők */
+  --field-bg:          var(--color-text);
+  --field-text:        var(--color-dark);
+  --field-border:      var(--color-moss);
+  --field-border-hover: var(--color-base);
+  --field-placeholder: var(--color-base);
+  --field-focus:       var(--color-complement);
+
+  /* Dialógusok, takarórétegek */
+  --overlay-bg:        rgba(0, 0, 0, 0.5);
+  --shadow-panel:      0 8px 24px rgba(0, 0, 0, 0.35);
+  --color-error-soft:  #ffb4a8;   /* hibaszöveg sötét háttéren */
+
   --leading-tight:  1.2;
   --leading-snug:   1.4;
   --leading-normal: 1.6;
@@ -120,7 +137,7 @@ a:hover { color: var(--color-light); text-decoration: underline; }
   letter-spacing: 0.01em;
 
   padding: var(--space-2) var(--space-4);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-control);
   border: 1px solid var(--color-moss);
 
   background: linear-gradient(
@@ -185,21 +202,143 @@ a:hover { color: var(--color-light); text-decoration: underline; }
   background: var(--color-base);
 }
 
-.input {
-  width: 100%;
+/* ---------- Gomb-változatok (a .btn az alap, másodlagos) ---------- */
+
+/* Elsődleges művelet: OK, Mentés, Belépés */
+.btn-primary {
+  background: var(--color-moss);
+  border-color: var(--color-moss);
+  color: var(--color-text);
+}
+.btn-primary:hover {
+  background: var(--color-moss);
+  border-color: var(--color-complement);
+  filter: brightness(1.1);
+}
+.btn-primary:disabled {
+  background: var(--color-moss);
+  filter: none;
+}
+
+/* Kisebb gomb: eszköztárak, sorok */
+.btn-sm {
+  font-size: var(--text-xs);
+  padding: var(--space-1) var(--space-3);
+}
+
+/* Bekapcsolt állapot (pl. mód-választó): aria-pressed="true" */
+.btn[aria-pressed="true"] {
+  background: var(--color-moss);
+  border-color: var(--color-complement);
+}
+
+/* Csendes, szöveges gomb: másodlagos művelet, olyan mint a link */
+.btn-link {
+  display: inline;
+  padding: 0;
+  border: none;
+  background: none;
+  box-shadow: none;
+  font: inherit;
+  color: var(--color-sky);
+  cursor: pointer;
+  transition: color var(--transition-fast);
+}
+.btn-link:hover { color: var(--color-light); text-decoration: underline; }
+.btn-link:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
+
+/* Csak ikont tartalmazó gomb */
+.btn-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-1) var(--space-2);
+  border: none;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  transition: opacity var(--transition-fast);
+}
+.btn-icon:hover { opacity: 0.7; }
+.btn-icon:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
+
+/* ---------- Beviteli mezők ----------
+   Minden input / select / textarea automatikusan ezt kapja,
+   osztály nélkül is. (A jelölőnégyzet, rádió, fájl és range kimarad.) */
+
+.input,
+input:where(:not([type="checkbox"], [type="radio"], [type="file"],
+                 [type="range"], [type="color"], [type="hidden"],
+                 [type="button"], [type="submit"])),
+select,
+textarea {
   font-family: var(--font-body);
   font-size: var(--text-sm);
-  color: var(--text-primary);
-  background: var(--color-light);
-  border: 1px solid var(--color-base);
-  border-radius: var(--radius-lg);
-  padding: var(--space-2) var(--space-2);
+  line-height: var(--leading-snug);
+  color: var(--field-text);
+  background: var(--field-bg);
+  border: 1px solid var(--field-border);
+  border-radius: var(--radius-control);
+  padding: var(--space-1) var(--space-2);
   outline: none;
+  transition:
+    border-color var(--transition-default),
+    box-shadow var(--transition-default);
+}
+
+/* A szélesség és a térköz elrendezés, ezért csak az .input osztály kapja */
+.input {
+  width: 100%;
   margin-bottom: var(--space-3);
-  transition: border-color var(--transition-default)
 }
-.input::placeholder { color: var(--color-base); }
-.input:hover        { border-color: var(--color-light); }
-.input:focus {
-  border: 2px solid var(--color-complement);
+
+textarea { resize: vertical; }
+
+.input::placeholder,
+input::placeholder,
+textarea::placeholder { color: var(--field-placeholder); opacity: 0.7; }
+
+.input:hover,
+input:where(:not([type="checkbox"], [type="radio"], [type="file"])):hover,
+select:hover,
+textarea:hover { border-color: var(--field-border-hover); }
+
+.input:focus,
+input:where(:not([type="checkbox"], [type="radio"], [type="file"])):focus,
+select:focus,
+textarea:focus {
+  border-color: var(--field-focus);
+  box-shadow: 0 0 0 1px var(--field-focus);
 }
+
+.input:disabled,
+input:disabled,
+select:disabled,
+textarea:disabled { opacity: 0.5; cursor: not-allowed; }
+
+input[type="checkbox"],
+input[type="radio"] { accent-color: var(--color-moss); }
+
+/* ---------- Dialógus: takarórétegű modális ablak ----------
+   Az elhelyezkedést (z-index, méret) az adott komponens adja meg,
+   a kinézet innen jön. */
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--overlay-bg);
+}
+
+.modal {
+  background: var(--color-dark);
+  color: var(--text-primary);
+  border: 1px solid var(--color-moss);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shadow-panel);
+}
+
+/* Hibaüzenet sötét felületen */
+.text-error { color: var(--color-error-soft); }

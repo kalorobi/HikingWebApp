@@ -196,12 +196,12 @@ export default function LivePlanEditor({ plan, userId, mountains, onClose, onSav
     }
 
     return (
-        <div className="editor-overlay">
-            <form className="editor-dialog" onSubmit={handleSubmit} noValidate
+        <div className="modal-overlay editor-overlay">
+            <form className="modal editor-dialog" onSubmit={handleSubmit} noValidate
                 role="dialog" aria-modal="true" aria-labelledby="editor-title">
                 <div className="editor-head">
                     <h2 id="editor-title">{plan ? `Terv módosítása (#${plan.id})` : 'Új terv'}</h2>
-                    <button type="button" onClick={requestClose} aria-label="Bezárás">✕</button>
+                    <button type="button" className="btn btn-sm" onClick={requestClose} aria-label="Bezárás">✕</button>
                 </div>
 
                 <div className="editor-body">
@@ -227,11 +227,11 @@ export default function LivePlanEditor({ plan, userId, mountains, onClose, onSav
                                 <div className="editor-row" key={i}>
                                     <input type="url" value={url} placeholder="https://…" aria-label={`${i + 1}. link`}
                                         onChange={e => edit(setLinks, links.map((l, j) => j === i ? e.target.value : l))} />
-                                    <button type="button" aria-label={`${i + 1}. link törlése`}
+                                    <button type="button" className="btn btn-sm" aria-label={`${i + 1}. link törlése`}
                                         onClick={() => edit(setLinks, links.filter((_, j) => j !== i))}>✕</button>
                                 </div>
                             ))}
-                            <button type="button" onClick={() => edit(setLinks, [...links, ''])}>+ link</button>
+                            <button type="button" className="btn btn-sm" onClick={() => edit(setLinks, [...links, ''])}>+ link</button>
                         </fieldset>
 
                         <div className="editor-row">
@@ -255,7 +255,7 @@ export default function LivePlanEditor({ plan, userId, mountains, onClose, onSav
                                         <input type="text" placeholder="Név" aria-label="Pont neve"
                                             value={feature.properties?.name ?? ''}
                                             onChange={e => setPointName(key, e.target.value)} />
-                                        <button type="button" aria-label="Pont törlése"
+                                        <button type="button" className="btn btn-sm" aria-label="Pont törlése"
                                             onClick={() => edit(setPoints, points.filter(p => p.key !== key))}>✕</button>
                                     </div>
                                 </div>
@@ -268,10 +268,10 @@ export default function LivePlanEditor({ plan, userId, mountains, onClose, onSav
                                             if (e.key === 'Enter') { e.preventDefault(); addPointByCoords(); }
                                             if (e.key === 'Escape') { e.stopPropagation(); setShowCoord(false); setCoordText(''); }
                                         }} />
-                                    <button type="button" onClick={addPointByCoords} disabled={!coordText.trim()}>OK</button>
+                                    <button type="button" className="btn btn-sm" onClick={addPointByCoords} disabled={!coordText.trim()}>OK</button>
                                 </div>
                             ) : (
-                                <button type="button" className="editor-link" onClick={() => setShowCoord(true)}>
+                                <button type="button" className="btn-link editor-link" onClick={() => setShowCoord(true)}>
                                     koordináta megadása
                                 </button>
                             )}
@@ -280,21 +280,21 @@ export default function LivePlanEditor({ plan, userId, mountains, onClose, onSav
 
                     <div className="editor-map-column">
                         <div className="editor-toolbar">
-                            <button type="button" aria-pressed={mode === 'route'} onClick={() => setMode('route')}>Útvonal</button>
-                            <button type="button" aria-pressed={mode === 'point'} onClick={() => setMode('point')}>Pont</button>
+                            <button type="button" className="btn btn-sm" aria-pressed={mode === 'route'} onClick={() => setMode('route')}>Útvonal</button>
+                            <button type="button" className="btn btn-sm" aria-pressed={mode === 'point'} onClick={() => setMode('point')}>Pont</button>
 
-                            <button type="button" onClick={() => fileInput.current.click()}>GPX betöltése</button>
+                            <button type="button" className="btn btn-sm" onClick={() => fileInput.current.click()}>GPX betöltése</button>
                             <input ref={fileInput} type="file" accept=".gpx,application/gpx+xml" hidden onChange={handleGpxFile} />
 
                             {locked ? (
-                                <button type="button" onClick={() => setDialog('replace')}>Útvonal újratervezése</button>
+                                <button type="button" className="btn btn-sm" onClick={() => setDialog('replace')}>Útvonal újratervezése</button>
                             ) : (
                                 <>
-                                    <button type="button" disabled={!waypoints.length}
+                                    <button type="button" className="btn btn-sm" disabled={!waypoints.length}
                                         onClick={() => edit(setWaypoints, waypoints.slice(0, -1))}>Visszavonás</button>
-                                    <button type="button" disabled={waypoints.length < 2}
+                                    <button type="button" className="btn btn-sm" disabled={waypoints.length < 2}
                                         onClick={() => edit(setWaypoints, [...waypoints, waypoints[0]])}>Vissza a rajthoz</button>
-                                    <button type="button" disabled={!waypoints.length}
+                                    <button type="button" className="btn btn-sm" disabled={!waypoints.length}
                                         onClick={() => edit(setWaypoints, [])}>Útvonal törlése</button>
                                 </>
                             )}
@@ -306,7 +306,7 @@ export default function LivePlanEditor({ plan, userId, mountains, onClose, onSav
                                 : route.error ? (
                                     <>
                                         <span className="editor-error">ORS hiba: {route.error}</span>
-                                        <button type="button" onClick={route.retry}>Újra</button>
+                                        <button type="button" className="btn btn-sm" onClick={route.retry}>Újra</button>
                                     </>
                                 )
                                 : mode === 'point' ? 'Kattintással új pont, a jelölők húzhatók.'
@@ -332,8 +332,8 @@ export default function LivePlanEditor({ plan, userId, mountains, onClose, onSav
 
                 <div className="editor-foot">
                     <span className="editor-error" role="alert">{formError}</span>
-                    <button type="button" onClick={requestClose} disabled={isPending}>Mégsem</button>
-                    <button type="submit" className="editor-save" disabled={isPending}>
+                    <button type="button" className="btn" onClick={requestClose} disabled={isPending}>Mégsem</button>
+                    <button type="submit" className="btn btn-primary" disabled={isPending}>
                         {isPending ? 'Mentés…' : 'Mentés'}
                     </button>
                 </div>

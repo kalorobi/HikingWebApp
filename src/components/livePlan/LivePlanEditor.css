@@ -1,11 +1,5 @@
 .editor-overlay {
-    position: fixed;
-    inset: 0;
     z-index: 9000; /* a ConfirmDialog (10000) alatt */
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    background: rgba(0,0,0,.55);
 }
 
 .editor-dialog {
@@ -13,10 +7,6 @@
     flex-direction: column;
     width: min(96vw, 1200px);
     height: 92dvh;
-    background: var(--color-dark);
-    color: var(--color-text);
-    border: 1px solid var(--color-moss);
-    border-radius: 12px;
     overflow: hidden;
 }
 
@@ -49,7 +39,7 @@
 }
 
 .editor-fields label { display: flex; flex-direction: column; gap: 2px; }
-.editor-fields fieldset { display: flex; flex-direction: column; gap: 6px; border: 1px solid var(--color-moss); border-radius: 8px; padding: 8px; }
+.editor-fields fieldset { display: flex; flex-direction: column; gap: 6px; border: 1px solid var(--color-moss); border-radius: var(--radius-control); padding: 8px; }
 .editor-fields .editor-check { flex-direction: row; align-items: center; gap: 6px; margin-right: 12px; }
 
 .editor-dialog input:not([type="checkbox"]),
@@ -57,33 +47,7 @@
 .editor-dialog select {
     width: 100%;
     min-width: 0;
-    font: inherit;
-    padding: 6px 8px;
-    border-radius: 6px;
-    border: 1px solid var(--color-moss);
-    background: var(--color-text);
-    color: var(--color-dark);
 }
-
-.editor-dialog textarea { resize: vertical; }
-
-.editor-dialog button {
-    font: inherit;
-    font-size: var(--text-sm);
-    padding: 4px 10px;
-    border-radius: 6px;
-    border: 1px solid var(--color-moss);
-    background: var(--color-base);
-    color: var(--color-text);
-    cursor: pointer;
-}
-
-.editor-dialog button:disabled { opacity: .45; cursor: default; }
-.editor-dialog button[aria-pressed="true"],
-.editor-dialog button.editor-save { background: var(--color-moss); color: var(--color-dark); }
-
-/* a ConfirmDialog gombjai maradjanak a saját stílusukban */
-.editor-overlay .confirm-buttons button { font: inherit; cursor: pointer; }
 
 .editor-row { display: flex; align-items: center; gap: 6px; }
 .editor-point { display: flex; flex-direction: column; gap: 4px; }
@@ -92,8 +56,8 @@
 .editor-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .editor-km { margin-left: auto; }
 .editor-status { display: flex; gap: 8px; align-items: center; font-size: var(--text-sm); }
-.editor-error { color: #ffb4a8; }
-.editor-map { flex: 1; min-height: 0; border-radius: 8px; overflow: hidden; }
+.editor-error { color: var(--color-error-soft); }
+.editor-map { flex: 1; min-height: 0; border-radius: var(--radius-control); overflow: hidden; }
 
 .editor-marker {
     display: flex;
@@ -108,8 +72,8 @@
     box-shadow: 0 2px 6px rgba(0,0,0,.35);
     cursor: grab;
 }
-.editor-marker-way { border-radius: 50%; background: #5B8FA8; }
-.editor-marker-point { border-radius: 4px; background: #8E3B63; }
+.editor-marker-way { border-radius: 50%; background: var(--color-sky); }
+.editor-marker-point { border-radius: var(--radius-sm); background: var(--color-plum); }
 
 @media (max-width: 768px) {
     .editor-dialog { width: 100vw; height: 100dvh; border-radius: 0; }
@@ -118,13 +82,5 @@
     .editor-map-column { flex: 1.3; }
 }
 
-/* csendes, szöveges gomb: másodlagos művelethez */
-.editor-dialog button.editor-link {
-    align-self: flex-start;
-    padding: 0;
-    border: none;
-    background: none;
-    color: var(--color-light);
-    font-size: var(--text-xs);
-    text-decoration: underline;
-}
+/* a .btn-link gomb a mező alá igazodik */
+.editor-link { align-self: flex-start; font-size: var(--text-xs); }

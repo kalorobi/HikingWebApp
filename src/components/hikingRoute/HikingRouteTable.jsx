@@ -140,7 +140,6 @@ export default function HikingRouteTable({
         <label htmlFor="dateSelect">Dátum:</label>
 
         <input
-          className="dateInput"
           id="dateSelect"
           type="date"
           value={selectedDate}
@@ -148,7 +147,7 @@ export default function HikingRouteTable({
         />
 
         <button
-          className="btn"
+          className="btn btn-primary"
           onClick={() => onSetVisited(selectedDate)}
         >
           OK
@@ -202,7 +201,7 @@ function MapTableRow({ index, feature, isInView, visited, onRowClick }) {
               {' '}
               <button
                 type="button"
-                className="date-expand-btn"
+                className="btn-link date-expand-btn"
                 onClick={e => {
                   e.stopPropagation();
                   setShowAllDates(prev => !prev);

@@ -25,27 +25,9 @@ td {
 .visited-dates {
 	white-space: pre-line;
 }
-.dateInput {
-  background-color: var(--color-light);
-  color: var(--color-dark);
-  border: 1px solid var(--color-moss);
-  border-radius: var(--radius-md);
-  padding: var(--space-1) var(--space-1);
-  font-size: var(--text-sm);
-}
-
 .date-expand-btn {
-  border: none;
-  background: transparent;
-  color: var(--color-moss);
-  cursor: pointer;
   font-weight: bold;
   padding: 0 3px;
-  font-size: inherit;
-}
-
-.date-expand-btn:hover {
-  text-decoration: underline;
 }
 
 .older-dates {

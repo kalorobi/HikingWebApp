@@ -107,7 +107,7 @@ export default function LiveLogin({ auth, setAuth }) {
           </div>
         )}
 
-        <button type="submit" className='btn' disabled={isChecking}>
+        <button type="submit" className='btn btn-primary' disabled={isChecking}>
           {isChecking ? 'Ellenőrzés...' : 'OK'}
         </button>
       </form>
