@@ -1,11 +1,7 @@
 .ts-overlay {
   position: fixed;
   inset: 0;
-  z-index: 2000; /* a térkép (pl. Leaflet) rétegei fölé */
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(0, 0, 0, 0.5);
+  z-index: 2000; /* a térkép rétegei fölé */
 }
 
 .ts-modal {
@@ -16,11 +12,6 @@
   gap: 1rem;
   padding: 1.25rem 1.5rem;
   box-sizing: border-box;
-  border: 2px solid var(--color-moss);
-  border-radius: 10px;
-  background: var(--color-dark);
-  color: var(--color-text);
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
 }
 
 .ts-header {
@@ -32,21 +23,6 @@
 .ts-header h2 {
   margin: 0;
   font-size: 1.4rem;
-}
-
-.ts-button {
-  padding: 0.45rem 1.4rem;
-  border: none;
-  border-radius: 6px;
-  background: var(--color-moss);
-  color: var(--color-text);
-  font-size: 1rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.ts-button:hover {
-  filter: brightness(1.1);
 }
 
 /* --- Összesítő --- */

@@ -48,3 +48,7 @@
   .gpxv-coordinates{max-height:150px;flex:1}
   .gpxv-header{font-size:12px}
 }
+/* A térképi GPX pontok fölött jelezze a kurzor a kattinthatóságot. */
+.gpxv-map canvas {
+  cursor: crosshair;
+}

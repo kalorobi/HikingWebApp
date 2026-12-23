@@ -75,7 +75,7 @@ export default function LivePlan(){
                 <span>H E A D E R</span>
                 <button
                     type="button"
-                    className="header-logout-btn"
+                    className="btn-icon header-logout-btn"
                     onClick={handleLogout}
                     title="Kijelentkezés"
                 >

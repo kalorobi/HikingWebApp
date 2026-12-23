@@ -21,7 +21,7 @@
     padding: 0;
 
     border: none;
-    border-radius: 10px;
+    border-radius: var(--radius-control);
 
     background: rgba(255,255,255,.95);
     cursor: pointer;
@@ -43,7 +43,7 @@
 .map-zoom {
     padding: 5px;
 
-    border-radius: 10px;
+    border-radius: var(--radius-control);
 
     background: rgba(255,255,255,.95);
 
@@ -51,7 +51,7 @@
     font-size: 11px;
     font-weight: 600;
 
-    color: #6f4e37;
+    color: var(--color-base);
 
     box-shadow: 0 2px 8px rgba(0,0,0,.18);
 

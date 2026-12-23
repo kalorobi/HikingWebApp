@@ -246,9 +246,9 @@ export default function HikingRouteStat({ geojson, onClose }) {
     setGpxSort((s) => (s.key === key ? { key, dir: -s.dir } : { key, dir: 1 }));
 
   return (
-    <div className="ts-overlay" onClick={onClose}>
+    <div className="modal-overlay ts-overlay" onClick={onClose}>
       <div
-        className="ts-modal"
+        className="modal ts-modal"
         role="dialog"
         aria-modal="true"
         aria-labelledby="ts-title"
@@ -256,7 +256,7 @@ export default function HikingRouteStat({ geojson, onClose }) {
       >
         <header className="ts-header">
           <h2 id="ts-title">Statisztika</h2>
-          <button className="ts-button" onClick={onClose}>
+          <button className="btn btn-primary" onClick={onClose}>
             OK
           </button>
         </header>

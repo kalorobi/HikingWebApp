@@ -11,9 +11,9 @@ export default function ConfirmDialog({
   if (!open) return null;
 
   return (
-    <div className="confirm-overlay" onClick={onCancel}>
+    <div className="modal-overlay confirm-overlay" onClick={onCancel}>
       <div
-        className="confirm-dialog"
+        className="modal confirm-dialog"
         onClick={(e) => e.stopPropagation()}
       >
         <h3>{title}</h3>
@@ -21,12 +21,12 @@ export default function ConfirmDialog({
 
         <div className="confirm-buttons">
           {cancel &&
-          <button className="cancel" onClick={onCancel}>
+          <button className="btn" onClick={onCancel}>
             Mégsem
           </button>
           }
 
-          <button className="ok" onClick={onConfirm}>
+          <button className="btn btn-primary" onClick={onConfirm}>
             OK
           </button>
         </div>

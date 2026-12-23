@@ -50,13 +50,12 @@ export default function GpxDialog({ open, onSelect, onCancel, usedFiles = [] }) 
     };
 
     return (
-        <div className="gpxDialogOverlay">
-            <div className="gpxDialogBox">
+        <div className="modal-overlay gpxDialogOverlay">
+            <div className="modal gpxDialogBox">
                 <div className="gpxDialogHeader">GPX fájl kiválasztása {files.length}/{filteredFiles.length}</div>
 
                 <input
                     type="text"
-                    className="gpxDialogFilter"
                     placeholder="Szűrés..."
                     value={filter}
                     onChange={(e) => setFilter(e.target.value)}
@@ -94,7 +93,7 @@ export default function GpxDialog({ open, onSelect, onCancel, usedFiles = [] }) 
                         Mégse
                     </button>
                     <button
-                        className='btn'
+                        className='btn btn-primary'
                         onClick={handleOk}
                         disabled={!selected}
                     >

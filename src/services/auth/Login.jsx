@@ -43,7 +43,7 @@ export default function Login() {
                     placeholder="Jelszó"
                 />
 
-                <button onClick={login}>
+                <button className="btn btn-primary" onClick={login}>
                     Belépés
                 </button>
             </div>

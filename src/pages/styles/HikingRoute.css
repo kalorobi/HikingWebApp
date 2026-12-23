@@ -18,7 +18,7 @@
 .hikingTooltip {
   background-color: var(--color-light) !important;
   color: var(--color-dark) !important;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-control);
   border: 1px solid var(--color-moss);
   font-size: 12px;
   z-index: 1000;
@@ -58,7 +58,7 @@
   gap: 10px;
   align-items: center;
   margin-bottom: 5px;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-control);
   border: 1px solid var(--color-moss);
 }
 .tableBox {
