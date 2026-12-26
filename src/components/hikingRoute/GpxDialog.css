@@ -24,14 +24,6 @@
   overflow-y: auto;
   border: 1px solid var(--color-moss);
   border-radius: var(--radius-control);
-  scrollbar-width: thin;
-  scrollbar-color: var(--color-moss) transparent;
-}
-.gpxDialogList::-webkit-scrollbar { width: 7px; }
-.gpxDialogList::-webkit-scrollbar-track { background: transparent; }
-.gpxDialogList::-webkit-scrollbar-thumb {
-  background-color: var(--color-moss);
-  border-radius: 10px;
 }
 
 .gpxDialogItem {
