@@ -69,6 +69,15 @@
   --field-placeholder: var(--color-base);
   --field-focus:       var(--color-complement);
 
+  /* Görgetősáv (minden görgethető elemen) */
+  --scrollbar-size:  7px;
+  --scrollbar-thumb: var(--color-moss);
+
+  /* Oldalelrendezés (.layout) */
+  --layout-bar-height:         32px;   /* header és footer magassága */
+  --layout-side-width:         30%;    /* adatpanel szélessége asztali nézetben */
+  --layout-side-height-mobile: 33%;    /* adatpanel magassága mobilon */
+
   /* Dialógusok, takarórétegek */
   --overlay-bg:        rgba(0, 0, 0, 0.5);
   --shadow-panel:      0 8px 24px rgba(0, 0, 0, 0.35);
@@ -342,3 +351,163 @@ input[type="radio"] { accent-color: var(--color-moss); }
 
 /* Hibaüzenet sötét felületen */
 .text-error { color: var(--color-error-soft); }
+
+/* ---------- Görgetősáv ----------
+   Egy helyen, minden görgethető elemre (lista, táblázat, dialógus, oldal).
+   Vékony, moss színű, átlátszó sávval. Szín és méret a :root tokenekből. */
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
+}
+*::-webkit-scrollbar { width: var(--scrollbar-size); height: var(--scrollbar-size); }
+*::-webkit-scrollbar-track { background: transparent; }
+*::-webkit-scrollbar-thumb {
+  background-color: var(--scrollbar-thumb);
+  border-radius: var(--radius-full);
+}
+
+/* ---------- Oldalelrendezés ----------
+   Header, alatta térkép + adatpanel, alul footer. Az oldal mindig kitölti
+   a képernyőt és nem görög, csak a .layout-content.
+
+   <div class="layout">
+     <div class="layout-header">…</div>
+     <div class="layout-main">
+       <div class="layout-map">…térkép…</div>
+       <div class="layout-side">
+         <div class="layout-toolbar">…gombok, ikonok…</div>   (elhagyható)
+         <div class="layout-content">…táblázat, adatok…</div>
+       </div>
+     </div>
+     <div class="layout-footer">…</div>
+   </div>
+
+   Asztalon a térkép bal oldalon, az adatpanel jobb oldalon van.
+   Mobilon (max. 768 px) a térkép felül, az adatpanel alul, a footer felett;
+   az eszköztár függőleges oszlop az adatpanel bal szélén.
+   A töréspont a fájl végén egy helyen állítható. */
+
+.layout {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100vh;    /* tartalék régi böngészőknek */
+  height: 100dvh;   /* mobilon a böngésző címsora nem tolja szét a nézetet */
+  overflow: hidden;
+}
+
+/* Az oldal sem görög, sem "gumiszalag" hatás iOS-en */
+body:has(.layout) {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+.layout-header,
+.layout-footer {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: var(--layout-bar-height);
+  padding: 0 5px;
+  flex-shrink: 0;
+}
+
+/* Elem a sáv jobb szélére (pl. kijelentkezés, infó ikon) */
+.layout-end { margin-left: auto; }
+
+.layout-main {
+  display: flex;
+  flex-direction: row;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+}
+
+.layout-map {
+  flex: 3;
+  min-width: 0;
+  min-height: 0;
+}
+
+.layout-side {
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 var(--layout-side-width);
+  min-width: 0;
+  min-height: 0;
+  padding: 0 10px;
+  overflow: hidden;
+}
+
+.layout-toolbar {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 5px;
+  margin-bottom: 5px;
+  border: 1px solid var(--color-moss);
+  border-radius: var(--radius-control);
+}
+
+/* Az egyetlen görgethető rész, a panel többi része mozdulatlan */
+.layout-content {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  overflow-y: auto;
+  padding-right: 8px;                 /* hely a görgetősáv mellett */
+  scrollbar-gutter: stable;
+}
+
+@media (max-width: 768px) {
+  .layout-main { flex-direction: column; }
+
+  .layout-map { flex: 2; }
+
+  .layout-side {
+    flex: 0 0 var(--layout-side-height-mobile);
+    flex-direction: row;
+    padding-top: 10px;
+  }
+
+  .layout-toolbar {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    margin-right: 5px;
+  }
+}
+/* ---------- Táblázat: közös alapstílus ----------
+   A komponens-specifikus viselkedés (kijelölés, rendezés, görgetés)
+   marad az adott komponens CSS-ében. */
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  color: var(--text-primary);
+}
+
+:where(.table tbody tr) {
+  background-color: var(--color-dark);
+  transition: background-color var(--transition-fast);
+}
+
+:where(.table tbody tr:hover) {
+  background-color: var(--color-warning);
+}
+
+:where(.table th, .table td) {
+  border: 1px solid var(--color-light);
+  color: var(--text-primary);
+  font-size: var(--text-sm);
+}
+
+:where(.table th) {
+  position: sticky;
+  top: 0;
+  background-color: var(--color-dark);
+}

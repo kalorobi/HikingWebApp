@@ -153,12 +153,12 @@ export default function HikingRoute(){
 
     return(
         <>
-        <div className='hikingBox'>
-            <div className='hikingHeader'>
+        <div className='layout'>
+            <div className='layout-header'>
               Hiking Route v1.1 - {mountain.label}
             </div>
-            <div className='mainBox'>
-                <div className='mapBox'>
+            <div className='layout-main'>
+                <div className='layout-map'>
                     <HikingRouteMap 
                         mountain={mountain}
                         geojson={geojson}
@@ -170,8 +170,8 @@ export default function HikingRoute(){
                         onCutPoint={handleCutPoint}
                     />
                 </div>
-                <div className='viewBox'>
-                    <div className='menuBox'>
+                <div className='layout-side'>
+                    <div className='layout-toolbar'>
                          <Icon name='undo' scale={0.8}
                             onClick={
                                 pendingEditsCount > 0 ?
@@ -246,7 +246,7 @@ export default function HikingRoute(){
                         <Tooltip id="hiking-tooltip" className='hikingTooltip' place="bottom"/>
 
                     </div>
-                    <div className='tableBox'>
+                    <div className='layout-content'>
                     <HikingRouteTable 
                         selectedWays={selectedWays}
                         selectedRelations={selectedRelations}
@@ -257,7 +257,7 @@ export default function HikingRoute(){
                     </div>
                 </div>
             </div>
-            <div className='hikingFooter'>
+            <div className='layout-footer'>
                 <span>Letöltött geojson: {geojson?.metadata?.created_at?.slice(0, 10) ?? '-'}</span> 
                 <span>Betöltött gpx: {gpxGeojson?.features[0]?.properties.name ?? '-'}</span>
                 <Icon name='info' scale={0.8}

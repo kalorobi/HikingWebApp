@@ -102,8 +102,8 @@ export default function LivePlanTable({planedRoutes, selectedPlan, setSelectedPl
     const sortedRoutes = [...planedRoutes].sort((a, b) => comparePlans(a, b, sort));
 
     return (
-        <div className='plan_table_wrapper'>
-            <table className='plan_table'>
+        <div className='plan_table_wrapper layout-content'>
+            <table className='table plan_table'>
                 <thead>
                 <tr>
                     {COLUMNS.map((column) => (

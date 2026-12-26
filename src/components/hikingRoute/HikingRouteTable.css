@@ -1,16 +1,8 @@
-table { border-collapse: collapse;width: 100%;cursor: pointer;}
-tbody tr {background-color: var(--color-dark);transition: background-color 0.2s;}
-tbody tr:hover {background-color: var(--color-warning);}
-th {
-	border: 1px solid var(--color-light);
-	color: var(--color-text);
-	font-size: 12px;
-	position: sticky;
+.hiking-table tbody tr {
+	cursor: pointer;
 }
-td {
-	border: 1px solid var(--color-light);
-	color: var(--color-text);
-	font-size: 12px;
+.hiking-table tbody tr:hover {
+	background-color: var(--color-warning);
 }
 
 .row-visited {

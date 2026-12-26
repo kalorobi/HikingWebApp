@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState, useMemo} from 'react';
 import { useNavigate } from 'react-router-dom';
-import './styles/LivePlan.css'
 import { fetchAllPlannedRoutes } from '../services/supabase/fetchAllPlannedRoutes';
 import LivePlanTable from '../components/livePlan/LivePlanTable';
 import LivePlanMap from '../components/livePlan/LivePlanMap';
@@ -70,24 +69,24 @@ export default function LivePlan(){
 
 
     return (
-        <div className='planBox'>
-            <div className='header'>
+        <div className='layout'>
+            <div className='layout-header'>
                 <span>H E A D E R</span>
                 <button
                     type="button"
-                    className="btn-icon header-logout-btn"
+                    className="btn-icon layout-end"
                     onClick={handleLogout}
                     title="Kijelentkezés"
                 >
                     <Icon name="logout" color="var(--color-text)" />
                 </button>
             </div>
-            <div className='planMainBox'>
-                <div className='planMapBox'>
+            <div className='layout-main'>
+                <div className='layout-map'>
                     <LivePlanMap plans={plans} selectedPlan={selectedPlan} setSelectedPlan={setSelectedPlan} />
                 </div>
-                <div className='planViewBox'>
-                    <div className='plan-actions'>
+                <div className='layout-side'>
+                    <div className='layout-toolbar'>
                         <button type="button" className="btn" disabled={!liveUserId}
                             onClick={() => setEditor({ plan: null })}>
                             Új terv
@@ -105,7 +104,7 @@ export default function LivePlan(){
                     />
                 </div>
             </div>
-            <div className='footer'>F O O T E R</div>
+            <div className='layout-footer'>F O O T E R</div>
             {editor && (
                 <LivePlanEditor
                     plan={editor.plan}

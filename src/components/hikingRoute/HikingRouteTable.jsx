@@ -93,7 +93,7 @@ export default function HikingRouteTable({
         })}
       </div>
 
-      <table>
+      <table className="table hiking-table">
         <thead>
           <tr>
             <th

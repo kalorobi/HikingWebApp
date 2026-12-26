@@ -1,6 +1,9 @@
 .plan_table {
     table-layout: auto;
 }
+.plan_table tbody tr {
+    cursor: pointer;
+}
 .plan_td_active {
     background-color: var(--color-moss);
 }
@@ -29,14 +32,6 @@
     overflow: hidden;
     visibility: hidden;
     font-weight: bold;
-}
-
-/* a táblázat a saját dobozán belül görög, nem az egész oldal */
-.plan_table_wrapper {
-    flex: 1; /* kitölti a .planViewBox-ot */
-    min-height: 0;
-    min-width: 0;
-    overflow: auto;
 }
 
 /* görgetéskor a táblázat fejléce látható marad */
