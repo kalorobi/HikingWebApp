@@ -1,10 +1,5 @@
 .viewStat {
-    display: flex;
-    flex-direction: column; 
-    gap: 4px;
-    background: var(--color-text) !important;
-    color: var(--color-dark) !important;
-    border-radius: var(--radius-control);
-    border: 2px solid var(--color-dark) !important;
-    font-size: var(--text-l) !important;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
 }

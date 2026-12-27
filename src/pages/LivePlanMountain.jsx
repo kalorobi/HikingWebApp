@@ -54,11 +54,11 @@ export default function LivePlanMountain(){
 
     return (
         <div className='route-list-box'>
-            <div className='route-head'>
+            <div className='page-head'>
                 <div className='route-back' onClick={() => navigate(-1)}>
                     <Icon name='back' color='var(--color-text)' />
                 </div>
-                <div className='route-h1'>
+                <div className='page-title route-h1'>
                     {mountain} túratervek
                 </div>
             </div>

@@ -13,7 +13,7 @@ export default function LivePlanLoading() {
   }, []);
 
   return (
-    <div className="live-plan-loading">
+    <div className="page-center live-plan-loading">
       Loading{".".repeat(dots)}
     </div>
   );

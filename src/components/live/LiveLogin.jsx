@@ -80,8 +80,8 @@ export default function LiveLogin({ auth, setAuth }) {
   }
 
   return (
-    <div className='overlay'>
-      <form onSubmit={handleSubmit} className='form'>
+    <div className='modal-overlay overlay'>
+      <form onSubmit={handleSubmit} className='modal form'>
         <h4>Bejelentkezés:</h4>
 
         <input
@@ -102,7 +102,7 @@ export default function LiveLogin({ auth, setAuth }) {
         />
 
         {error && (
-          <div className='loginError'>
+          <div className='text-error'>
             {error}
           </div>
         )}

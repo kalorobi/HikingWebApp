@@ -1,27 +1,24 @@
 .login-page {
-    min-height: 100vh;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    background: var(--color-dark);
+  background: var(--color-dark);
 }
-.login-h2 {
-    color: var(--color-dark)
-}
-.login-box {
-    width: 280px;
-    padding: 16px;
-    background: var(--color-light);
-    border-radius: var(--radius-panel);
-    box-shadow: var(--shadow-panel);
 
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
+.login-h2 {
+  color: var(--text-inverse);
+}
+
+.login-box {
+  width: 280px;
+  padding: var(--space-4);
+  background: var(--color-light);
+  border-color: var(--color-light);
+  box-shadow: var(--shadow-panel);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
 }
 
 .login-box h2 {
-    margin: 0 0 10px;
-    text-align: center;
-    font-weight: 600;
+  margin-bottom: 10px;
+  text-align: center;
+  font-weight: 600;
 }

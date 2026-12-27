@@ -125,7 +125,7 @@ export default function HikingRouteTable({
 
       <Tooltip
         id="select-tooltip"
-        className="hikingTooltip"
+        className="tooltip"
         place="bottom"
       />
 

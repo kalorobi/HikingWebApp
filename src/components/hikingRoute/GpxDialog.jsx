@@ -74,7 +74,7 @@ export default function GpxDialog({ open, onSelect, onCancel, usedFiles = [] }) 
                             <div
                                 key={name}
                                 className={
-                                    'gpxDialogItem' +
+                                    'gpxDialogItem truncate' +
                                     (isSelected ? ' gpxDialogItemSelected' : '') +
                                     (isUsed ? ' gpxDialogItemUsed' : '')
                                 }

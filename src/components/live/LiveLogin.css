@@ -1,21 +1,9 @@
-.form {
-    background: var(--color-dark);
-    padding: var(--space-3);
-    border-radius: var(--radius-lg);
-    gap: var(--space-3);
-    width: 300px
+.overlay {
+  z-index: var(--z-overlay);
+  background: var(--overlay-bg-warm);
 }
 
-.overlay {
-    position: fixed; 
-    z-index: 100; 
-    inset: 0;
-    background: color-mix(in srgb, var(--color-base) 60%, transparent);
-    display: flex; 
-    justify-content: center; 
-    align-items: center 
-}
-.loginError{
-    color: var(--color-warning);
-    font-size: var(--text-md);
+.form {
+  width: 300px;
+  padding: var(--space-3);
 }

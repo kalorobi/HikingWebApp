@@ -25,8 +25,8 @@ export default function Login() {
     }
 
     return (
-        <div className="login-page">
-            <div className="login-box">
+        <div className="page-center login-page">
+            <div className="card login-box">
                 <h2 className="login-h2">Bejelentkezés</h2>
 
                 <input

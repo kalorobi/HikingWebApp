@@ -293,13 +293,13 @@ export default function HikingRouteStat({ geojson, onClose }) {
             {stats.rows.length === 0 ? (
               <p className="ts-note">Nincs turistaút az adatokban.</p>
             ) : (
-              <table className="ts-table">
+              <table className="table ts-table">
                 <thead>
                   <tr>
                     {COLUMNS.map((c) => (
                       <th
                         key={c.key}
-                        className={c.numeric ? "ts-num" : ""}
+                        className={c.numeric ? "table-num" : ""}
                         onClick={() => toggleSort(c.key)}
                       >
                         {c.label}
@@ -329,9 +329,9 @@ export default function HikingRouteStat({ geojson, onClose }) {
                           </span>
                         )}
                       </td>
-                      <td className="ts-num">{formatKm(r.length)}</td>
-                      <td className="ts-num">{formatKm(r.visited)}</td>
-                      <td className="ts-num ts-pct-cell">
+                      <td className="table-num">{formatKm(r.length)}</td>
+                      <td className="table-num">{formatKm(r.visited)}</td>
+                      <td className="table-num ts-pct-cell">
                         <ProgressBar pct={r.pct} small />
                         <span>{formatPct(r.pct)}</span>
                       </td>
@@ -362,7 +362,7 @@ export default function HikingRouteStat({ geojson, onClose }) {
                 {meta.gpxes.length === 0 ? (
                   <p className="ts-note">Még nincs feldolgozott GPX.</p>
                 ) : (
-                  <table className="ts-table">
+                  <table className="table ts-table">
                     <thead>
                       <tr>
                         {GPX_COLUMNS.map((c) => (

@@ -1,33 +1,13 @@
 .mountain-card {
-  background: var(--color-base);
-  border-radius: var(--radius-panel);
-  border: 1px solid var(--color-moss);
-  padding: 8px;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--space-2);
   cursor: pointer;
-}
-
-.mountain-name {
-  font-weight: 600;
-  font-size: var(--text-md);
-  color: var(--color-text);
 }
 
 .mountain-icons {
   display: flex;
   flex-direction: row;
   justify-content: space-between;
-  gap: 8px;
-}
-
-.mountain-icon {
-  font-size: 0.8rem;
-  font-weight: 500;
-  padding: 2px 2px;
-  border-radius: var(--radius-sm);
-  background: var(--color-text);
-  color: var(--color-dark);
+  gap: var(--space-2);
 }

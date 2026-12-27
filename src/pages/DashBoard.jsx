@@ -20,10 +20,14 @@ function formatDateLabel(isoDate) {
 
 function StatsTable({ headers, rows, emptyText }) {
   return (
-    <table className="visitors-dashboard__table">
+    <table className="table visitors-dashboard__table">
       <thead>
         <tr>
-          {headers.map((h) => <th key={h}>{h}</th>)}
+          {headers.map((h, i) => (
+            <th key={h} className={i === headers.length - 1 ? "table-num" : undefined}>
+              {h}
+            </th>
+          ))}
         </tr>
       </thead>
       <tbody>
@@ -36,7 +40,11 @@ function StatsTable({ headers, rows, emptyText }) {
         ) : (
           rows.map((row) => (
             <tr key={row[0]}>
-              {row.map((cell, i) => <td key={i}>{cell}</td>)}
+              {row.map((cell, i) => (
+                <td key={i} className={i === row.length - 1 ? "table-num" : undefined}>
+                  {cell}
+                </td>
+              ))}
             </tr>
           ))
         )}

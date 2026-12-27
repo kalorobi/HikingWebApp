@@ -7,19 +7,19 @@ export default function MountainCard({data, onClick}){
       onClick(data, filter);
     }
     return (
-        <div className="mountain-card" onClick={() => onClick(data)}>
-          <div className="mountain-name">{data.mountain}</div>
+        <div className="card mountain-card" onClick={() => onClick(data)}>
+          <div className="card-title">{data.mountain}</div>
           <div className="mountain-icons">
-            <div className="mountain-icon">
+            <div className="badge">
               <Icon name='map' /> {data.total_routes}
             </div>
-            <div className="mountain-icon">
+            <div className="badge">
               {data.ready_routes > 0 
               ? <Icon name='route' onClick={(e) => handleClick(e, 'route')}/> 
               : <Icon name='route_off' />} 
               {data.ready_routes}
             </div>
-            <div className="mountain-icon"
+            <div className="badge"
               style={{backgroundColor: data.active > 0 ? 'var(--color-moss)' : undefined}}>
               {data.active > 0 
               ? <Icon name='eye_I' onClick={(e) => handleClick(e, 'active')}/> 
