@@ -305,7 +305,7 @@ export default function LivePlanEditor({ plan, userId, mountains, onClose, onSav
                             {route.isRouting ? 'Útvonal tervezése…'
                                 : route.error ? (
                                     <>
-                                        <span className="editor-error">ORS hiba: {route.error}</span>
+                                        <span className="text-error">ORS hiba: {route.error}</span>
                                         <button type="button" className="btn btn-sm" onClick={route.retry}>Újra</button>
                                     </>
                                 )
@@ -331,7 +331,7 @@ export default function LivePlanEditor({ plan, userId, mountains, onClose, onSav
                 </div>
 
                 <div className="editor-foot">
-                    <span className="editor-error" role="alert">{formError}</span>
+                    <span className="text-error" role="alert">{formError}</span>
                     <button type="button" className="btn" onClick={requestClose} disabled={isPending}>Mégsem</button>
                     <button type="submit" className="btn btn-primary" disabled={isPending}>
                         {isPending ? 'Mentés…' : 'Mentés'}

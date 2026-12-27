@@ -47,7 +47,7 @@ export default function LivePlanMobile(){
 
   return (
     <div className="mountain-box">
-      <div className="plan-h1">Túra terv lista ({total}/{ready}) </div>
+      <div className="page-title plan-h1">Túra terv lista ({total}/{ready}) </div>
       <div className="mountain-grid">
         {mountains.map((m) => (
           <MountainCard 

@@ -1,7 +1,7 @@
 .stat {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--space-1);
   height: 100%;
 }
 
@@ -11,5 +11,5 @@
 
 .stat span {
   line-height: 1;
-  white-space: nowrap;   
+  white-space: nowrap;
 }

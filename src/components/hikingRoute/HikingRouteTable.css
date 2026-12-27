@@ -1,31 +1,32 @@
 .hiking-table tbody tr {
-	cursor: pointer;
-}
-.hiking-table tbody tr:hover {
-	background-color: var(--color-warning);
+  cursor: pointer;
 }
 
 .row-visited {
-	background-color: var(--color-moss);
+  background-color: var(--color-moss);
 }
+
 .row-selected {
-	background-color: var(--color-sky);
+  background-color: var(--color-sky);
 }
+
 .row-selectedVisited {
-	background-color: var(--color-denim);
+  background-color: var(--color-denim);
 }
+
 .visited-dates {
-	white-space: pre-line;
+  white-space: pre-line;
 }
+
 .date-expand-btn {
-  font-weight: bold;
+  font-weight: 700;
   padding: 0 3px;
 }
 
 .older-dates {
   display: flex;
   flex-direction: column;
-  margin-top: 4px;
-  font-size: 0.9em;
+  margin-top: var(--space-1);
+  font-size: var(--text-xs);
   opacity: 0.8;
 }

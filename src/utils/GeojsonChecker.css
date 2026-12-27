@@ -1,546 +1,409 @@
 /* =========================================================
    GEOJSON COMPARE
-========================================================= */
+   ========================================================= */
 
 .geojson-compare {
-    width: 100%;
-    height: 100%;
-
-    padding: 22px;
-    box-sizing: border-box;
-
-    overflow: auto;
-
-    background: #4a2d20;
-    color: #f4ead7;
-
-    font-family: var(--font-body, sans-serif);
+  width: 100%;
+  height: 100%;
+  padding: var(--space-5);
+  overflow: auto;
+  background: var(--color-dark);
+  color: var(--text-primary);
 }
-
 
 /* =========================================================
    HEADER
-========================================================= */
+   ========================================================= */
 
 .geojson-compare-header {
-    margin-bottom: 22px;
+  margin-bottom: var(--space-5);
 }
 
 .geojson-compare-header h2 {
-    margin: 0 0 18px;
-
-    color: #f5ead5;
-
-    font-size: 22px;
-    font-weight: 600;
+  margin-bottom: var(--space-4);
+  color: var(--text-primary);
+  font-size: var(--text-2xl);
+  font-weight: 600;
 }
-
 
 /* =========================================================
    FILE INPUTS
-========================================================= */
+   ========================================================= */
 
 .geojson-compare-files {
-    display: flex;
-    gap: 20px;
+  display: flex;
+  gap: var(--space-5);
 }
 
 .geojson-compare-file {
-    display: flex;
-    flex-direction: column;
-    gap: 7px;
-
-    color: #f4ead7;
-
-    font-size: 14px;
-    font-weight: 500;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  color: var(--text-primary);
+  font-size: var(--text-md);
+  font-weight: 500;
 }
 
 .geojson-compare-file input {
-    max-width: 320px;
-
-    color: #f4ead7;
+  max-width: 320px;
+  color: var(--text-primary);
 }
 
 .geojson-compare-file small {
-    color: #d8c8b1;
-
-    font-size: 12px;
+  color: var(--color-cream);
+  font-size: var(--text-sm);
 }
-
 
 /* =========================================================
    ERROR / EMPTY / SUCCESS
-========================================================= */
+   ========================================================= */
 
 .geojson-compare-error {
-    margin-bottom: 16px;
-    padding: 12px 15px;
-
-    color: #fff0ed;
-    background: #713a35;
-
-    border: 1px solid #a85c53;
-    border-radius: 7px;
+  margin-bottom: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  color: var(--text-primary);
+  background: var(--color-error-dark);
+  border: 1px solid var(--color-error);
+  border-radius: var(--radius-control);
 }
 
 .geojson-compare-empty,
 .geojson-compare-success {
-    padding: 30px;
-
-    text-align: center;
-
-    color: #f4ead7;
-
-    border: 1px solid #80604d;
-    border-radius: 8px;
+  padding: var(--space-8);
+  text-align: center;
+  color: var(--text-primary);
+  border: 1px solid var(--color-base);
+  border-radius: var(--radius-control);
 }
 
 .geojson-compare-success {
-    color: #dcebd9;
-    background: rgba(110, 145, 100, 0.18);
-
-    border-color: #718d68;
+  color: var(--color-frost);
+  background: var(--color-moss-tint-strong);
+  border-color: var(--color-moss);
 }
-
 
 /* =========================================================
    SUMMARY
-========================================================= */
+   ========================================================= */
 
 .geojson-compare-summary {
-    display: flex;
-    align-items: center;
-    gap: 30px;
-
-    margin-bottom: 20px;
-
-    color: #f4ead7;
-
-    font-size: 16px;
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  margin-bottom: var(--space-5);
+  color: var(--text-primary);
+  font-size: var(--text-lg);
 }
 
 .geojson-compare-summary strong {
-    color: #ffe5a9;
-
-    font-weight: 700;
+  color: var(--color-warning);
+  font-weight: 700;
 }
-
 
 /* =========================================================
    TABLE
-========================================================= */
+   ========================================================= */
 
 .geojson-compare-table {
-    width: 100%;
-
-    overflow: hidden;
-
-    border: 1px solid #aa947d;
-    border-radius: 9px;
-
-    background: #4a2d20;
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--color-light);
+  border-radius: var(--radius-control);
+  background: var(--color-dark);
 }
-
 
 /* =========================================================
    ROW
-========================================================= */
+   ========================================================= */
 
 .geojson-compare-row {
-    display: grid;
-
-    grid-template-columns:
-        minmax(300px, 1fr)
-        330px
-        minmax(300px, 1fr);
-
-    border-bottom: 1px solid rgba(220, 205, 183, 0.55);
+  display: grid;
+  grid-template-columns:
+    minmax(300px, 1fr)
+    330px
+    minmax(300px, 1fr);
+  border-bottom: 1px solid var(--border-strong);
 }
 
 .geojson-compare-row:last-child {
-    border-bottom: none;
+  border-bottom: none;
 }
-
 
 /* =========================================================
    TABLE HEADER
-========================================================= */
+   ========================================================= */
 
 .geojson-compare-row.header {
-    min-height: 52px;
-
-    background: #eeeae4;
-
-    color: #5a3929;
-
-    font-size: 15px;
-    font-weight: 700;
+  min-height: 52px;
+  background: var(--color-cream);
+  color: var(--text-inverse);
+  font-size: var(--text-md);
+  font-weight: 700;
 }
 
 .geojson-compare-row.header > div {
-    display: flex;
-    align-items: center;
-
-    padding: 8px 15px;
-
-    border-right: 1px solid #c9c1b8;
+  display: flex;
+  align-items: center;
+  padding: var(--space-2) var(--space-4);
+  border-right: 1px solid var(--color-light);
 }
 
 .geojson-compare-row.header > div:last-child {
-    border-right: none;
+  border-right: none;
 }
-
 
 /* =========================================================
    DIFF HEADER
-========================================================= */
+   ========================================================= */
 
 .geojson-compare-diff-header {
-    display: flex !important;
-
-    align-items: center;
-    justify-content: space-between;
-
-    gap: 10px;
-
-    width: 100%;
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
 }
-
 
 /* =========================================================
    FILTER
-========================================================= */
+   ========================================================= */
 
 .geojson-compare-filter {
-    min-width: 125px;
-
-    padding: 6px 25px 6px 9px;
-
-    color: #5a3929;
-    background: #ffffff;
-
-    border: 1px solid #c9c1b8;
-    border-radius: 5px;
-
-    font-family: inherit;
-    font-size: 12px;
-    font-weight: 500;
-
-    cursor: pointer;
+  min-width: 125px;
+  padding: 6px 25px 6px 9px;
+  color: var(--text-inverse);
+  background: var(--color-text);
+  border: 1px solid var(--color-light);
+  border-radius: var(--radius-sm);
+  font-family: inherit;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  cursor: pointer;
 }
 
 .geojson-compare-filter:hover {
-    border-color: #9b806a;
+  border-color: var(--color-base);
 }
 
 .geojson-compare-filter:focus {
-    outline: none;
-
-    border-color: #80604d;
-
-    box-shadow:
-        0 0 0 2px rgba(128, 96, 77, 0.15);
+  outline: none;
+  border-color: var(--color-base);
+  box-shadow: 0 0 0 2px var(--border-subtle);
 }
-
 
 /* =========================================================
    CELLS
-========================================================= */
+   ========================================================= */
 
 .geojson-compare-cell {
-    min-width: 0;
-
-    padding: 16px;
-
-    color: #f4ead7;
-
-    border-right: 1px solid rgba(220, 205, 183, 0.55);
+  min-width: 0;
+  padding: var(--space-4);
+  color: var(--text-primary);
+  border-right: 1px solid var(--border-strong);
 }
 
 .geojson-compare-cell:last-child {
-    border-right: none;
+  border-right: none;
 }
-
 
 /* =========================================================
    FEATURE TYPE + ID
-========================================================= */
+   ========================================================= */
 
 .geojson-compare-id {
-    display: flex;
-    flex-direction: column;
-    gap: 7px;
-
-    margin-bottom: 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-bottom: var(--space-3);
 }
 
 .geojson-compare-id strong {
-    color: #fff3df;
-
-    font-size: 17px;
-    font-weight: 700;
+  color: var(--text-primary);
+  font-size: var(--text-xl);
+  font-weight: 700;
 }
 
 .geojson-compare-id span {
-    color: #dfd0bd;
-
-    font-family: monospace;
-    font-size: 13px;
+  color: var(--color-cream);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
 }
-
 
 /* =========================================================
    VALUES
-========================================================= */
+   ========================================================= */
 
 .geojson-compare-values {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
 }
 
 .geojson-compare-value {
-    display: inline-flex;
-    align-items: center;
-
-    padding: 8px 11px;
-
-    color: #51382b;
-    background: #f1eee9;
-
-    border: 1px solid #e1dcd5;
-    border-radius: 6px;
-
-    font-family: monospace;
-    font-size: 13px;
-
-    line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-2) 11px;
+  color: var(--text-inverse);
+  background: var(--color-cream);
+  border: 1px solid var(--color-light);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: 1;
 }
-
-
-/* =========================================================
-   DIFFERENT VALUE
-========================================================= */
 
 .geojson-compare-value.different {
-    color: #8b2632;
-    background: #f6b7bd;
-
-    border-color: #e38c95;
+  color: var(--color-error);
+  background: var(--color-error-soft);
+  border-color: var(--color-error);
 }
-
 
 /* =========================================================
    MISSING
-========================================================= */
+   ========================================================= */
 
 .geojson-compare-missing {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-
-    padding: 8px 0;
-
-    color: #aa9784;
-
-    font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: var(--space-2) 0;
+  color: var(--color-light);
+  font-size: var(--text-sm);
 }
 
 .geojson-compare-missing span:first-child {
-    font-size: 18px;
+  font-size: var(--text-xl);
 }
-
 
 /* =========================================================
    ONLY A / ONLY B
-========================================================= */
+   ========================================================= */
 
-.geojson-compare-row.onlyA
-    .geojson-compare-cell:first-child {
-    background: rgba(125, 65, 52, 0.18);
+.geojson-compare-row.onlyA .geojson-compare-cell:first-child {
+  background: color-mix(in srgb, var(--color-terracotta) 20%, transparent);
 }
 
-.geojson-compare-row.onlyB
-    .geojson-compare-cell:last-child {
-    background: rgba(70, 90, 125, 0.18);
+.geojson-compare-row.onlyB .geojson-compare-cell:last-child {
+  background: color-mix(in srgb, var(--color-denim) 25%, transparent);
 }
-
 
 /* =========================================================
    DIFF COLUMN
-========================================================= */
+   ========================================================= */
 
 .geojson-compare-diff {
-    min-width: 0;
-
-    padding: 16px;
-
-    color: #5b3928;
-    background: #f1eee9;
-
-    border-right: 1px solid #c9c1b8;
-
-    font-size: 13px;
+  min-width: 0;
+  padding: var(--space-4);
+  color: var(--text-inverse);
+  background: var(--color-cream);
+  border-right: 1px solid var(--color-light);
+  font-size: var(--text-sm);
 }
 
 .geojson-compare-diff strong {
-    display: block;
-
-    margin-bottom: 7px;
-
-    color: #936021;
-
-    font-size: 14px;
-    font-weight: 700;
+  display: block;
+  margin-bottom: 7px;
+  color: var(--color-warning);
+  font-size: var(--text-md);
+  font-weight: 700;
 }
-
 
 /* =========================================================
    DIFF LABEL
-========================================================= */
+   ========================================================= */
 
 .diff-label {
-    display: inline-flex;
-    align-items: center;
-
-    padding: 7px 10px;
-
-    border-radius: 5px;
-
-    font-size: 12px;
-    font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  font-weight: 700;
 }
 
 .diff-label.only-a {
-    color: #8b2632;
-    background: #f6b7bd;
+  color: var(--color-error);
+  background: var(--color-error-soft);
 }
 
 .diff-label.only-b {
-    color: #315d38;
-    background: #cfe6d1;
+  color: var(--color-complement);
+  background: color-mix(in srgb, var(--color-moss) 25%, var(--color-cream));
 }
-
 
 /* =========================================================
    DIFF VALUES
-========================================================= */
+   ========================================================= */
 
 .diff-values {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-
-    margin-bottom: 12px;
-
-    font-family: monospace;
-    font-size: 13px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-bottom: var(--space-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
 }
 
 .diff-values span {
-    display: block;
-
-    padding: 3px 0;
-
-    color: #315d38;
+  display: block;
+  padding: 3px 0;
+  color: var(--color-complement);
 }
-
-
-/* =========================================================
-   CHANGED ROW
-========================================================= */
-
-.geojson-compare-row.changed
-    .geojson-compare-diff {
-    background: #f1eee9;
-}
-
-
-/* =========================================================
-   ONLY ROWS
-========================================================= */
-
-.geojson-compare-row.onlyA
-    .geojson-compare-diff,
-
-.geojson-compare-row.onlyB
-    .geojson-compare-diff {
-    background: #f1eee9;
-}
-
 
 /* =========================================================
    NO FILTER RESULT
-========================================================= */
+   ========================================================= */
 
 .geojson-compare-no-filter-result {
-    padding: 30px;
-
-    color: #6c5749;
-    background: #f1eee9;
-
-    text-align: center;
-
-    font-size: 14px;
+  padding: var(--space-8);
+  color: var(--text-inverse);
+  background: var(--color-cream);
+  text-align: center;
+  font-size: var(--text-md);
 }
-
 
 /* =========================================================
    RESPONSIVE
-========================================================= */
+   ========================================================= */
 
 @media (max-width: 1000px) {
+  .geojson-compare-row {
+    grid-template-columns:
+      minmax(220px, 1fr)
+      250px
+      minmax(220px, 1fr);
+  }
 
-    .geojson-compare-row {
-        grid-template-columns:
-            minmax(220px, 1fr)
-            250px
-            minmax(220px, 1fr);
-    }
-
-    .geojson-compare {
-        padding: 15px;
-    }
+  .geojson-compare {
+    padding: var(--space-4);
+  }
 }
 
-
 @media (max-width: 750px) {
+  .geojson-compare-files {
+    flex-direction: column;
+  }
 
-    .geojson-compare-files {
-        flex-direction: column;
-    }
+  .geojson-compare-summary {
+    flex-wrap: wrap;
+    gap: var(--space-3) var(--space-5);
+  }
 
+  .geojson-compare-row {
+    grid-template-columns: 1fr;
+  }
 
-    .geojson-compare-summary {
-        flex-wrap: wrap;
+  .geojson-compare-row.header {
+    display: none;
+  }
 
-        gap: 12px 20px;
-    }
+  .geojson-compare-cell {
+    border-right: none;
+    border-bottom: 1px solid var(--border-default);
+  }
 
-
-    .geojson-compare-row {
-        grid-template-columns: 1fr;
-    }
-
-
-    .geojson-compare-row.header {
-        display: none;
-    }
-
-
-    .geojson-compare-cell {
-        border-right: none;
-
-        border-bottom:
-            1px solid rgba(220, 205, 183, 0.4);
-    }
-
-
-    .geojson-compare-diff {
-        border-right: none;
-
-        border-bottom: 1px solid #c9c1b8;
-    }
-
+  .geojson-compare-diff {
+    border-right: none;
+    border-bottom: 1px solid var(--color-light);
+  }
 }

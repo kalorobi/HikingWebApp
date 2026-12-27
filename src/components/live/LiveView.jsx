@@ -70,7 +70,7 @@ export default function LiveView({auth}) {
 
     <Tooltip 
       id="viewer-tooltip" 
-      className="viewStat" 
+      className="tooltip tooltip-light viewStat" 
       style={{ zIndex: 100 }}
     >
       <div>

@@ -4,10 +4,10 @@ import './LivePlanRouteCard.css';
 export default function RouteCard({data, onClick}){
 
   return (
-    <div className="route-card" onClick={() => onClick(data, null)}>
+    <div className="card route-card" onClick={() => onClick(data, null)}>
       <div className='route-card-text'>
-        <div className="route-name">#{data.id} {data.plan_name}</div>
-        <div className="route-desc">{data.description}</div>
+        <div className="card-title">#{data.id} {data.plan_name}</div>
+        <div className="route-desc line-clamp-2">{data.description}</div>
           <div className="route-link">
             {data.link
               ? <a href={data.link} 
@@ -18,10 +18,10 @@ export default function RouteCard({data, onClick}){
           </div>
         </div>
         <div className='route-card-icons'>
-          <div className='route-card-icon'>
+          <div className='badge'>
             <Icon name={data.is_ready? 'map': 'map_off'} />
           </div>
-          <div className='route-card-icon'
+          <div className='badge'
             onClick={data.is_ready 
               ? (e) => {
                 e.stopPropagation();

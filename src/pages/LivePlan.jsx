@@ -7,6 +7,7 @@ import LivePlanEditor from '../components/livePlan/LivePlanEditor';
 import { useCurrentLiveUserId } from '../services/query/livePlanQuery/useCurrentLiveUserId';
 import { useAuth } from '../services/auth/AuthContext';
 import { Icon } from '../assets/ikons/MapIcons';
+import { Tooltip } from 'react-tooltip';
 import logger from '../utils/Logger';
 import length from '@turf/length';
 
@@ -76,7 +77,8 @@ export default function LivePlan(){
                     type="button"
                     className="btn-icon layout-end"
                     onClick={handleLogout}
-                    title="Kijelentkezés"
+                    data-tooltip-id="liveplan-tooltip"
+                    data-tooltip-content="Kijelentkezés"
                 >
                     <Icon name="logout" color="var(--color-text)" />
                 </button>
@@ -87,15 +89,34 @@ export default function LivePlan(){
                 </div>
                 <div className='layout-side'>
                     <div className='layout-toolbar'>
-                        <button type="button" className="btn" disabled={!liveUserId}
-                            onClick={() => setEditor({ plan: null })}>
-                            Új terv
-                        </button>
-                        <button type="button" className="btn" disabled={!selectedPlan}
-                            title={selectedPlan ? selectedPlan.plan_name : 'Előbb válassz ki egy tervet'}
-                            onClick={() => setEditor({ plan: selectedPlan })}>
-                            Módosítás
-                        </button>
+                        <span
+                            data-tooltip-id="liveplan-tooltip"
+                            data-tooltip-content="Új terv"
+                            style={{ display: 'inline-flex' }}
+                        >
+                            <button
+                                type="button"
+                                className="btn-icon"
+                                disabled={!liveUserId}
+                                onClick={() => setEditor({ plan: null })}
+                            >
+                                <Icon name="plus" scale={0.8} color="var(--color-text)" />
+                            </button>
+                        </span>
+                        <span
+                            data-tooltip-id="liveplan-tooltip"
+                            data-tooltip-content={selectedPlan ? selectedPlan.plan_name : 'Előbb válassz ki egy tervet'}
+                            style={{ display: 'inline-flex' }}
+                        >
+                            <button
+                                type="button"
+                                className="btn-icon"
+                                disabled={!selectedPlan}
+                                onClick={() => setEditor({ plan: selectedPlan })}
+                            >
+                                <Icon name="pencil" scale={0.8} color="var(--color-text)" />
+                            </button>
+                        </span>
                     </div>
                     <LivePlanTable 
                         planedRoutes={plansWithLength}
@@ -105,6 +126,7 @@ export default function LivePlan(){
                 </div>
             </div>
             <div className='layout-footer'>F O O T E R</div>
+            <Tooltip id="liveplan-tooltip" className="tooltip" place="bottom" />
             {editor && (
                 <LivePlanEditor
                     plan={editor.plan}
