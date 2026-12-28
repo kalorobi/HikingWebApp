@@ -72,15 +72,15 @@ export default function HikingRouteTable({
   }
 
   return (
-    <div>
-      <div>
+    <div className="hiking-table-panel">
+      <div className="hiking-signs">
         {/* Turistajelek */}
         {selectedRelations?.map((rel, i) => {
           const code = rel.properties?.jel;
           const sign = TOURIST_SIGNS[code];
 
           return (
-            <span key={rel.id ?? i} style={{ margin: '2px' }}>
+            <span key={rel.id ?? i} className="hiking-sign">
               {!sign && <span>{code}</span>}
 
               <TouristSign
@@ -93,35 +93,37 @@ export default function HikingRouteTable({
         })}
       </div>
 
-      <table className="table hiking-table">
-        <thead>
-          <tr>
-            <th
-              onClick={handleSelectClick}
-              data-tooltip-id="select-tooltip"
-              data-tooltip-content="Minden kijelölés"
-            >
-              #
-            </th>
-            <th>Név</th>
-            <th>Hossz:</th>
-            <th>Dátumok</th>
-          </tr>
-        </thead>
+      <div className="layout-content hiking-table-scroll">
+        <table className="table hiking-table">
+          <thead>
+            <tr>
+              <th
+                onClick={handleSelectClick}
+                data-tooltip-id="select-tooltip"
+                data-tooltip-content="Minden kijelölés"
+              >
+                #
+              </th>
+              <th>Név</th>
+              <th>Hossz:</th>
+              <th>Dátumok</th>
+            </tr>
+          </thead>
 
-        <tbody>
-          {selectedWays.features.map((f, i) => (
-            <MapTableRow
-              key={f.id}
-              isInView={viewIds.has(f.id)}
-              index={i}
-              feature={f}
-              visited={f.properties.visited}
-              onRowClick={handleRowClick}
-            />
-          ))}
-        </tbody>
-      </table>
+          <tbody>
+            {selectedWays.features.map((f, i) => (
+              <MapTableRow
+                key={f.id}
+                isInView={viewIds.has(f.id)}
+                index={i}
+                feature={f}
+                visited={f.properties.visited}
+                onRowClick={handleRowClick}
+              />
+            ))}
+          </tbody>
+        </table>
+      </div>
 
       <Tooltip
         id="select-tooltip"
@@ -129,14 +131,7 @@ export default function HikingRouteTable({
         place="bottom"
       />
 
-      <div
-        style={{
-          marginTop: '12px',
-          display: 'flex',
-          gap: '8px',
-          alignItems: 'center'
-        }}
-      >
+      <div className="hiking-date-row">
         <label htmlFor="dateSelect">Dátum:</label>
 
         <input
@@ -170,7 +165,6 @@ function MapTableRow({ index, feature, isInView, visited, onRowClick }) {
   return (
     <tr
       onClick={() => onRowClick?.(feature)}
-      style={{ cursor: 'pointer' }}
       className={
         isInView
           ? properties.visited

@@ -1,0 +1,49 @@
+.live-legend {
+  position: absolute;
+  left: var(--space-4);
+  bottom: var(--space-4);
+  z-index: 10;
+  background-color: color-mix(in srgb, var(--color-text) 85%, transparent);
+  border-radius: var(--radius-control);
+  padding: var(--space-2) 10px;
+  font-size: var(--text-xs);
+  color: var(--text-inverse);
+  line-height: var(--leading-normal);
+  box-shadow: var(--shadow-sm);
+}
+
+.live-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.live-legend-line {
+  display: inline-block;
+  width: 14px;
+  height: 3px;
+}
+
+.live-legend-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+}
+
+.live-legend-planned {
+  background: var(--color-warning);
+}
+
+.live-legend-live {
+  background: var(--color-sky);
+}
+
+.live-legend-raw {
+  background: var(--color-complement);
+  opacity: 0.4;
+}
+
+.live-legend-current {
+  background: var(--color-complement);
+}

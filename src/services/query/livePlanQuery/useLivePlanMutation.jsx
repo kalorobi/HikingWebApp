@@ -73,15 +73,3 @@ export function useUpdateLivePlanRoute() {
     },
   });
 }
-
-/*
-  const { data: routes, isLoading } = useLivePlanRoutes(mountain);
-  const { mutate: insertRoute, isPending: isInserting } = useInsertLivePlanRoute();
-  const handleCreate = () => {
-    insertRoute({
-      mountain,
-      name: 'Új útvonal',
-      status: 'open',
-    });
-  };
-*/

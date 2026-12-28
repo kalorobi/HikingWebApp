@@ -4,6 +4,19 @@ import * as mapLayers from './HikingRouteMapLayers';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import bbox from '@turf/bbox';
 
+function fitMapToGeo(map, geo) {
+  if (!map || !geo) return;
+
+  const [minLng, minLat, maxLng, maxLat] = bbox(geo);
+
+  if (minLng == null) return;
+
+  map.fitBounds(
+    [[minLng, minLat], [maxLng, maxLat]],
+    { padding: 40, duration: 1000, maxZoom: 16 }
+  );
+}
+
 export default function HikingRouteMap({ mountain, geojson, editedGeojson, gpxGeojson, selectedWays, selectedWaysView, onFeatureClick, onCutPoint }) {
 
   const mapRef = useRef(null);
@@ -15,30 +28,17 @@ export default function HikingRouteMap({ mountain, geojson, editedGeojson, gpxGe
 
   useEffect(() => {
     if (!selectedWays || !selectedWays.features?.length || !mapRef.current) return;
-    toBbox(selectedWays);
+    fitMapToGeo(mapRef.current, selectedWays);
   }, [selectedWays]);
 
   useEffect(() => {
     if (!selectedWaysView || !selectedWaysView.features?.length || !mapRef.current) return;
-    toBbox(selectedWaysView);
+    fitMapToGeo(mapRef.current, selectedWaysView);
   }, [selectedWaysView]);
   useEffect(() => {
     if (!gpxGeojson || !gpxGeojson.features?.length || !mapRef.current) return;
-    toBbox(gpxGeojson);
+    fitMapToGeo(mapRef.current, gpxGeojson);
   },[gpxGeojson]);
-
-  function toBbox(geo){
-    if(!geo) return;
-
-    const [minLng, minLat, maxLng, maxLat] = bbox(geo);
-
-    if (minLng == null) return;
-
-    mapRef.current.fitBounds(
-      [[minLng, minLat], [maxLng, maxLat]],
-      { padding: 40, duration: 1000, maxZoom: 16 }
-    );
-  }
   // a cutWay vonal csomópontjaiból pont-FeatureCollection, index alapú id-vel
   const cutWayPoints = useMemo(() => {
     const line = cutPreview?.features?.[0];
@@ -136,7 +136,7 @@ export default function HikingRouteMap({ mountain, geojson, editedGeojson, gpxGe
   }
 
   return (
-    <div style={{ position: 'relative', width: '100%', height: '100%' }}>
+    <div className="map-container">
       <Map
         reuseMaps ref={mapRef} cursor={cursor} {...mapLayers.baseMap}
         initialViewState={{"longitude": mountain.lng, "latitude": mountain.lat, "zoom": 12}}

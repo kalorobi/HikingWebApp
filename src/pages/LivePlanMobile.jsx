@@ -1,4 +1,4 @@
-import { useEffect, useState, useMemo } from "react";
+import { useMemo } from "react";
 import { useNavigate } from 'react-router-dom';
 import MountainCard from "../components/livePlan/LivePlanMountainCard";
 import { useLivePlanMountains } from "../services/query/livePlanQuery/useLivPlanMountains";

@@ -184,28 +184,28 @@ export default function DashBoard() {
               >
                 <XAxis
                   dataKey="date"
-                  tick={{ fontSize: days === 1 ? 10 : 12, fill: "#7A9E6F" }}
+                  tick={{ fontSize: days === 1 ? 10 : 12, fill: "var(--color-moss)" }}
                   axisLine={false}
                   tickLine={false}
-                  interval={days === 1 ? 1 : days === 30 ? 2:0}
+                  interval={days === 1 ? 1 : days === 30 ? 2 : 0}
                 />
                 <YAxis
                   allowDecimals={false}
-                  tick={{ fontSize: 12, fill: "#7A9E6F" }}
+                  tick={{ fontSize: 12, fill: "var(--color-moss)" }}
                   axisLine={false}
                   tickLine={false}
                   width={28}
                 />
                 <Tooltip
-                  cursor={{ fill: "#D4813A" }}
-                  labelStyle={{ color: "#6f4e37" }}
-                  contentStyle={{ fontSize: 12, border: "1px solid #7A9E6F", borderRadius: 4 }}
+                  cursor={{ fill: "var(--color-warning)" }}
+                  labelStyle={{ color: "var(--color-base)" }}
+                  contentStyle={{ fontSize: 12, border: "1px solid var(--color-moss)", borderRadius: 4 }}
                 />
-                <Bar dataKey="count" fill="#7A9E6F" radius={[3, 3, 0, 0]}>
+                <Bar dataKey="count" fill="var(--color-moss)" radius={[3, 3, 0, 0]}>
                   <LabelList
                     dataKey="count"
                     position="top"
-                    fill="#7A9E6F"
+                    fill="var(--color-moss)"
                     fontSize={12}
                     formatter={(value) => value > 0 ? value : ""}
                   />

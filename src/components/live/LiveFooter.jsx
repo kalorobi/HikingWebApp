@@ -5,6 +5,18 @@ import { Icon } from '../../assets/ikons/MapIcons';
 import './LiveFooter.css';
 
 
+function calcUp(coordinates) {
+    if (!coordinates) return 0;
+    let up = 0;
+
+    coordinates.forEach((coord, i, coords) => {
+        if (i !== 0 && coords[i][2] > coords[i - 1][2]) {
+            up += coords[i][2] - coords[i - 1][2];
+        }
+    });
+    return up.toFixed(0);
+}
+
 export default function LiveFooter({geojson, auth}){
     const [km, setKm] = useState(0);
     const [meter, setMeter] = useState(0);
@@ -25,19 +37,6 @@ export default function LiveFooter({geojson, auth}){
 
     },[geojson]);
 
-    function calcUp(coordinates){
-        if(!coordinates) return 0;
-        let up = 0;
-
-        coordinates.forEach((coord, i, coords) => {
-            if(i !== 0) {
-                if(coords[i][2] > coords[i-1][2]){
-                    up += coords[i][2] - coords[i-1][2];
-                }
-            }
-        })
-        return up.toFixed(0);
-    }
     return (
         <>
         <div className='stat'>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useParams, useSearchParams, useNavigate } from 'react-router-dom';
 import RouteCard from '../components/livePlan/LivePlanRouteCard';
 import { useLivePlanRoutes } from '../services/query/livePlanQuery/useLivePlanRoutes';

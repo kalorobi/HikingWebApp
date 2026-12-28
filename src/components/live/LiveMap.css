@@ -25,3 +25,98 @@
 .maplibregl-popup-close-button {
   color: var(--color-warning);
 }
+
+.live-popup-time {
+  font-size: var(--text-xs);
+  opacity: 0.85;
+}
+
+.live-banner {
+  position: absolute;
+  top: var(--space-3);
+  left: var(--space-3);
+  right: 64px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  background-color: var(--color-warning);
+  color: var(--text-primary);
+  border-radius: var(--radius-control);
+  padding: 6px 10px;
+  font-size: var(--text-sm);
+  line-height: 1.3;
+  box-shadow: var(--shadow-sm);
+}
+
+.live-daypicker-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9;
+}
+
+.live-map-controls {
+  position: absolute;
+  right: var(--space-4);
+  top: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  z-index: 10;
+}
+
+.live-map-btn {
+  padding: 0;
+  line-height: 0;
+}
+
+.live-map-btn:disabled {
+  opacity: 0.4;
+}
+
+.live-daypicker-wrap {
+  position: relative;
+}
+
+.live-daypicker {
+  position: absolute;
+  right: calc(100% + var(--space-2));
+  top: 0;
+  min-width: 130px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  background-color: var(--color-text);
+  color: var(--text-inverse);
+  border-radius: var(--radius-control);
+  padding: var(--space-1);
+  font-size: var(--text-sm);
+  box-shadow: var(--shadow-sm);
+}
+
+.live-daypicker-item {
+  text-align: left;
+  padding: 6px 10px;
+  line-height: 1.2;
+  font-weight: 400;
+  background-color: transparent;
+  border: none;
+  color: var(--text-inverse);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.live-daypicker-item.active {
+  font-weight: 700;
+  background-color: var(--color-cream);
+}
+
+.live-map-zoom {
+  font-size: 10px;
+  text-align: center;
+  padding: 2px;
+  color: var(--color-base);
+  background-color: var(--color-text);
+  border-radius: var(--radius-sm);
+}

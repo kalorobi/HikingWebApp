@@ -7,7 +7,7 @@ import HikingRouteMap from '../components/hikingRoute/HikingRouteMap';
 import HikingRouteTable from '../components/hikingRoute/HikingRouteTable';
 import { gpxToGeoJSON } from '../utils/gpxToGeojson';
 import { Tooltip } from 'react-tooltip';
-import { Icon } from '../assets/ikons/MapIcons';
+import IconButton from '../components/common/IconButton';
 import ConfirmDialog from '../components/common/ConfirmDialog';
 import GpxDialog from '../components/hikingRoute/GpxDialog';
 import { downloadGpx } from '../services/supabase/storageGpx';
@@ -171,115 +171,67 @@ export default function HikingRoute(){
                 </div>
                 <div className='layout-side'>
                     <div className='layout-toolbar'>
-                        <span
-                            data-tooltip-id="hiking-tooltip"
-                            data-tooltip-content="Visszavonás"
-                            style={{ display: 'inline-flex' }}
-                        >
-                            <button
-                                type="button"
-                                className="btn-icon"
-                                disabled={pendingEditsCount === 0}
-                                aria-label="Visszavonás"
-                                onClick={undoLastEdit}
-                            >
-                                <Icon name='undo' scale={0.8} color='var(--color-text)' />
-                            </button>
-                        </span>
-                        <span
-                            data-tooltip-id="hiking-tooltip"
-                            data-tooltip-content="GPX betöltés"
-                            style={{ display: 'inline-flex' }}
-                        >
-                            <button
-                                type="button"
-                                className="btn-icon"
-                                aria-label="GPX betöltés"
-                                onClick={() => setGpxDialogOpen(true)}
-                            >
-                                <Icon name='route' scale={0.8} color='var(--color-text)' />
-                            </button>
-                        </span>
-                        <span
-                            data-tooltip-id="hiking-tooltip"
-                            data-tooltip-content="GPX hozzáadás"
-                            style={{ display: 'inline-flex' }}
-                        >
-                            <button
-                                type="button"
-                                className="btn-icon"
-                                disabled={!gpxGeojson}
-                                aria-label="GPX hozzáadás"
-                                onClick={() => askConfirm(
-                                    'GPX rögzítés',
-                                    `GPX feldolgozás megtörtént?
+                        <IconButton
+                            icon='undo'
+                            tooltip='Visszavonás'
+                            tooltipId='hiking-tooltip'
+                            disabled={pendingEditsCount === 0}
+                            onClick={undoLastEdit}
+                        />
+                        <IconButton
+                            icon='route'
+                            tooltip='GPX betöltés'
+                            tooltipId='hiking-tooltip'
+                            onClick={() => setGpxDialogOpen(true)}
+                        />
+                        <IconButton
+                            icon='route_ok'
+                            tooltip='GPX hozzáadás'
+                            tooltipId='hiking-tooltip'
+                            disabled={!gpxGeojson}
+                            onClick={() => askConfirm(
+                                'GPX rögzítés',
+                                `GPX feldolgozás megtörtént?
                                     ${gpxGeojson?.features[0]?.properties.name ?? null}`,
-                                    handleGpxOk
-                                )}
-                            >
-                                <Icon name='route_ok' scale={0.8} color='var(--color-text)' />
-                            </button>
-                        </span>
-                        <span
-                            data-tooltip-id="hiking-tooltip"
-                            data-tooltip-content="GPX törlés"
-                            style={{ display: 'inline-flex' }}
-                        >
-                            <button
-                                type="button"
-                                className="btn-icon"
-                                disabled={!gpxGeojson}
-                                aria-label="GPX törlés"
-                                onClick={handleClearGpx}
-                            >
-                                <Icon name='route_off' scale={0.8} color='var(--color-text)' />
-                            </button>
-                        </span>
-                        <span
-                            data-tooltip-id="hiking-tooltip"
-                            data-tooltip-content="Helyi adatbázis törlés"
-                            style={{ display: 'inline-flex' }}
-                        >
-                            <button
-                                type="button"
-                                className="btn-icon"
-                                disabled={pendingEditsCount === 0}
-                                aria-label="Helyi adatbázis törlés"
-                                onClick={() => askConfirm(
-                                    'Törlés',
-                                    `A helyi adatbázisban ${pendingEditsCount} módosítás van (${mountain.label}).
+                                handleGpxOk
+                            )}
+                        />
+                        <IconButton
+                            icon='route_off'
+                            tooltip='GPX törlés'
+                            tooltipId='hiking-tooltip'
+                            disabled={!gpxGeojson}
+                            onClick={handleClearGpx}
+                        />
+                        <IconButton
+                            icon='database_del'
+                            tooltip='Helyi adatbázis törlés'
+                            tooltipId='hiking-tooltip'
+                            disabled={pendingEditsCount === 0}
+                            onClick={() => askConfirm(
+                                'Törlés',
+                                `A helyi adatbázisban ${pendingEditsCount} módosítás van (${mountain.label}).
                                     Biztosan folytatod?`,
-                                    forceRefresh
-                                )}
-                            >
-                                <Icon name='database_del' scale={0.8} color='var(--color-text)' />
-                            </button>
-                        </span>
-                        <span
-                            data-tooltip-id="hiking-tooltip"
-                            data-tooltip-content="Feltöltés"
-                            style={{ display: 'inline-flex', marginLeft: 'auto' }}
-                        >
-                            <button
-                                type="button"
-                                className="btn-icon"
-                                disabled={pendingEditsCount === 0}
-                                aria-label="Feltöltés"
-                                onClick={() => askConfirm(
-                                    'Feltöltés',
-                                    `${mountain.label} adatainak feltöltése az adatbázisba?
+                                forceRefresh
+                            )}
+                        />
+                        <IconButton
+                            icon='upload'
+                            tooltip='Feltöltés'
+                            tooltipId='hiking-tooltip'
+                            disabled={pendingEditsCount === 0}
+                            alignEnd
+                            onClick={() => askConfirm(
+                                'Feltöltés',
+                                `${mountain.label} adatainak feltöltése az adatbázisba?
                                     A helyi adatbázisban ${pendingEditsCount} módosítás van.`,
-                                    handleSync
-                                )}
-                            >
-                                <Icon name='upload' scale={0.8} color='var(--color-text)' />
-                            </button>
-                        </span>
+                                handleSync
+                            )}
+                        />
 
                         <Tooltip id="hiking-tooltip" className='tooltip' place="bottom"/>
 
                     </div>
-                    <div className='layout-content'>
                     <HikingRouteTable 
                         selectedWays={selectedWays}
                         selectedRelations={selectedRelations}
@@ -287,18 +239,17 @@ export default function HikingRoute(){
                         setSelectedWaysView={setSelectedWaysView}
                         onSetVisited={handleConfirmVisited}
                     />
-                    </div>
                 </div>
             </div>
             <div className='layout-footer'>
                 <span>Letöltött geojson: {geojson?.metadata?.created_at?.slice(0, 10) ?? '-'}</span> 
                 <span>Betöltött gpx: {gpxGeojson?.features[0]?.properties.name ?? '-'}</span>
-                <Icon name='info' scale={0.8}
-                    onClick={() => 
-                        setShowStats(true)
-                    }
-                    color='#F2E7D5'
-                    style={{marginLeft: 'auto'}}
+                <IconButton
+                    icon="info"
+                    scale={0.8}
+                    alignEnd
+                    ariaLabel="Statisztika"
+                    onClick={() => setShowStats(true)}
                 />
             </div>
         </div>

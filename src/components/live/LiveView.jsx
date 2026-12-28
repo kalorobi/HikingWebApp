@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Tooltip } from 'react-tooltip';
 import { supabase } from "../../services/SupabaseClient";
 import { getVisitorId } from "../../services/indexedDb/Storage";
@@ -6,8 +6,8 @@ import "./LiveView.css"
 
 export default function LiveView({auth}) {
   const [viewers, setViewers] = useState([]);
-  const [now, setNow] = useState(Date.now());
-  const me = useRef(0)
+  const [now, setNow] = useState(() => Date.now());
+  const [viewerId] = useState(() => getVisitorId());
 
   // UI timer (csak kliens oldali render frissítés)
   useEffect(() => {
@@ -20,8 +20,6 @@ export default function LiveView({auth}) {
 
   useEffect(() => {
     if(!auth.is_ok) return;
-    const viewerId = getVisitorId();
-    me.current = viewerId;
 
     const channel = supabase.channel(`page-viewers-${auth.user}`);
 
@@ -54,7 +52,7 @@ export default function LiveView({auth}) {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [auth.is_ok]);
+  }, [auth.is_ok, auth.user, viewerId]);
 
   function formatDuration(ms) {
     const sec = Math.floor(ms / 1000);
@@ -70,13 +68,12 @@ export default function LiveView({auth}) {
 
     <Tooltip 
       id="viewer-tooltip" 
-      className="tooltip tooltip-light viewStat" 
-      style={{ zIndex: 100 }}
+      className="tooltip tooltip-light viewStat"
     >
       <div>
         {viewers.map((v) => (
         <div key={v.viewerId}>
-          {v.viewerId === me.current ? "Én->" : v.viewerId.slice(0, 6)} —{" "}
+          {v.viewerId === viewerId ? "Én->" : v.viewerId.slice(0, 6)} —{" "}
           {formatDuration(now - v.joinedAt)}
         </div>
         ))}
