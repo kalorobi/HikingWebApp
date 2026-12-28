@@ -271,6 +271,10 @@ a:hover { color: var(--color-light); text-decoration: underline; }
 .btn-icon:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
 .btn-icon:disabled { opacity: 0.45; cursor: not-allowed; }
 
+.icon-btn-wrap {
+  display: inline-flex;
+}
+
 /* ---------- Beviteli mezők ---------- */
 
 .input,
@@ -507,6 +511,12 @@ body:has(.layout) {
   flex: 3;
   min-width: 0;
   min-height: 0;
+}
+
+.map-container {
+  position: relative;
+  width: 100%;
+  height: 100%;
 }
 
 .layout-side {

@@ -1,11 +1,10 @@
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { supabase } from './SupabaseClient';
 import { getSessionId, getVisitorId } from "./indexedDb/Storage";
 import logger from '../utils/Logger';
 
 const log = logger.scope('VisitorLog');
-
 
 function getDeviceType() {
     const ua = navigator.userAgent || '';
@@ -17,16 +16,13 @@ function getDeviceType() {
     }
     return 'desktop';
 }
-export function visitorTrack(event="pageview"){
 
-}
 export default function VisitorsLog() {
     const location = useLocation();
 
-    let visitorId = getVisitorId();
-    let sessionId = getSessionId();
-
     useEffect(() => {
+        const visitorId = getVisitorId();
+        const sessionId = getSessionId();
 
         async function callFunction() {
         const { data, error } = await supabase.functions.invoke(

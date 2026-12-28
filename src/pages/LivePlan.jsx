@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useMemo} from 'react';
+import { useEffect, useState, useMemo} from 'react';
 import { useNavigate } from 'react-router-dom';
 import { fetchAllPlannedRoutes } from '../services/supabase/fetchAllPlannedRoutes';
 import LivePlanTable from '../components/livePlan/LivePlanTable';
@@ -6,22 +6,46 @@ import LivePlanMap from '../components/livePlan/LivePlanMap';
 import LivePlanEditor from '../components/livePlan/LivePlanEditor';
 import { useCurrentLiveUserId } from '../services/query/livePlanQuery/useCurrentLiveUserId';
 import { useAuth } from '../services/auth/AuthContext';
-import { Icon } from '../assets/ikons/MapIcons';
+import IconButton from '../components/common/IconButton';
 import { Tooltip } from 'react-tooltip';
 import logger from '../utils/Logger';
 import length from '@turf/length';
 
 const log = logger.scope('LivePlan');
 
-function getLengthKm(geojson) {
-    if (!geojson) return null;
+function getGeoJsonStats(geojson) {
+    if (!geojson) return { length: null, pointCount: 0, waypointCount: 0 };
     try {
         // ha az oszlop text típusú, stringként jön vissza
         const data = typeof geojson === 'string' ? JSON.parse(geojson) : geojson;
-        return length(data, { units: 'kilometers' });
+        const features = data?.type === 'FeatureCollection'
+            ? (data.features ?? [])
+            : data?.type === 'Feature' ? [data] : [];
+
+        let pointCount = 0;
+        let waypointCount = 0;
+        for (const f of features) {
+            const type = f?.geometry?.type;
+            const coords = f?.geometry?.coordinates;
+            if (type === 'LineString' && Array.isArray(coords)) {
+                pointCount += coords.length;
+            } else if (type === 'MultiLineString' && Array.isArray(coords)) {
+                for (const line of coords) {
+                    if (Array.isArray(line)) pointCount += line.length;
+                }
+            } else if (type === 'Point') {
+                waypointCount += 1;
+            }
+        }
+
+        return {
+            length: length(data, { units: 'kilometers' }),
+            pointCount,
+            waypointCount,
+        };
     } catch (err) {
-        log.warn('Nem sikerült kiszámolni a hosszt', err);
-        return null;
+        log.warn('Nem sikerült feldolgozni a GeoJSON-t', err);
+        return { length: null, pointCount: 0, waypointCount: 0 };
     }
 }
 
@@ -36,9 +60,14 @@ export default function LivePlan(){
     // null: zárva, { plan: null }: új terv, { plan }: módosítás
     const [editor, setEditor] = useState(null);
 
-    const plansWithLength = useMemo(
-        () => plans.map(plan => ({ ...plan, length: getLengthKm(plan.geojson) })),
+    const plansWithStats = useMemo(
+        () => plans.map(plan => ({ ...plan, ...getGeoJsonStats(plan.geojson) })),
         [plans]
+    );
+
+    const activePlan = useMemo(
+        () => plansWithStats.find(plan => plan.id === selectedPlan?.id) ?? null,
+        [plansWithStats, selectedPlan]
     );
 
     useEffect(() => {
@@ -69,63 +98,66 @@ export default function LivePlan(){
     }
 
 
+    const headerInfo = activePlan
+        ? `${activePlan.plan_name}${activePlan.length != null ? ` (${activePlan.length.toFixed(2)} km)` : ''}`
+        : 'Nincs kiválasztott terv';
+
+    const footerLength = activePlan
+        ? `Hossz: ${activePlan.length != null ? `${activePlan.length.toFixed(2)} km` : '–'}`
+        : 'Nincs kiválasztott terv';
+
+    const footerPoints = activePlan
+        ? (activePlan.waypointCount > 0
+            ? `${activePlan.pointCount} pont · ${activePlan.waypointCount} útpont`
+            : `${activePlan.pointCount} pont`)
+        : '–';
+
     return (
         <div className='layout'>
-            <div className='layout-header'>
-                <span>H E A D E R</span>
-                <button
-                    type="button"
-                    className="btn-icon layout-end"
+            <header className='layout-header'>
+                <strong>Túratervek</strong>
+                <span className='truncate'>{headerInfo}</span>
+                <IconButton
+                    icon="logout"
+                    scale={1}
+                    tooltip="Kijelentkezés"
+                    tooltipId="liveplan-tooltip"
+                    alignEnd
                     onClick={handleLogout}
-                    data-tooltip-id="liveplan-tooltip"
-                    data-tooltip-content="Kijelentkezés"
-                >
-                    <Icon name="logout" color="var(--color-text)" />
-                </button>
-            </div>
+                />
+            </header>
             <div className='layout-main'>
                 <div className='layout-map'>
                     <LivePlanMap plans={plans} selectedPlan={selectedPlan} setSelectedPlan={setSelectedPlan} />
                 </div>
                 <div className='layout-side'>
                     <div className='layout-toolbar'>
-                        <span
-                            data-tooltip-id="liveplan-tooltip"
-                            data-tooltip-content="Új terv"
-                            style={{ display: 'inline-flex' }}
-                        >
-                            <button
-                                type="button"
-                                className="btn-icon"
-                                disabled={!liveUserId}
-                                onClick={() => setEditor({ plan: null })}
-                            >
-                                <Icon name="plus" scale={0.8} color="var(--color-text)" />
-                            </button>
-                        </span>
-                        <span
-                            data-tooltip-id="liveplan-tooltip"
-                            data-tooltip-content={selectedPlan ? selectedPlan.plan_name : 'Előbb válassz ki egy tervet'}
-                            style={{ display: 'inline-flex' }}
-                        >
-                            <button
-                                type="button"
-                                className="btn-icon"
-                                disabled={!selectedPlan}
-                                onClick={() => setEditor({ plan: selectedPlan })}
-                            >
-                                <Icon name="pencil" scale={0.8} color="var(--color-text)" />
-                            </button>
-                        </span>
+                        <IconButton
+                            icon="plus"
+                            tooltip="Új terv"
+                            tooltipId="liveplan-tooltip"
+                            disabled={!liveUserId}
+                            onClick={() => setEditor({ plan: null })}
+                        />
+                        <IconButton
+                            icon="pencil"
+                            tooltip={selectedPlan ? selectedPlan.plan_name : 'Előbb válassz ki egy tervet'}
+                            tooltipId="liveplan-tooltip"
+                            disabled={!selectedPlan}
+                            onClick={() => setEditor({ plan: selectedPlan })}
+                        />
                     </div>
                     <LivePlanTable 
-                        planedRoutes={plansWithLength}
+                        planedRoutes={plansWithStats}
                         selectedPlan={selectedPlan}
                         setSelectedPlan={setSelectedPlan}
                     />
                 </div>
             </div>
-            <div className='layout-footer'>F O O T E R</div>
+            <footer className='layout-footer'>
+                {footerLength}
+                <span className='layout-end'>{footerPoints}</span>
+            </footer>
             <Tooltip id="liveplan-tooltip" className="tooltip" place="bottom" />
             {editor && (
                 <LivePlanEditor

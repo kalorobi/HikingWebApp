@@ -167,7 +167,7 @@ function toFullScreen() {
   }, [lastPoint]);
 
   return (
-    <div style={{ position: 'relative', width: '100%', height: '100%' }}>
+    <div className="map-container">
     <Map
       reuseMaps
       ref={mapRef}
@@ -329,7 +329,7 @@ function toFullScreen() {
     >
       {auth.user}
       {!isToday && lastPointLabel && (
-        <div style={{ fontSize: 11, opacity: 0.85 }}>{lastPointLabel}</div>
+        <div className="live-popup-time">{lastPointLabel}</div>
       )}
     </Popup>
     </>
@@ -340,20 +340,14 @@ function toFullScreen() {
 
     {/* nem mai adat jelzése: ne lehessen összetéveszteni az élő pozícióval */}
     {!isToday && (
-      <div style={{
-        position: 'absolute', top: 12, left: 12, right: 64, zIndex: 10,
-        display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap',
-        backgroundColor: '#D4813A', color: '#F2E7D5', borderRadius: 6,
-        padding: '6px 10px', fontSize: 13, lineHeight: 1.3,
-        boxShadow: '0 1px 4px rgba(0,0,0,0.35)'
-      }}>
+      <div className="live-banner">
         <span>
           {isFallback ? 'Ma még nincs adat – utolsó ismert pozíció' : 'Előző napi adat – utolsó pont'}
           {lastPointLabel ? `: ${lastPointLabel}` : ''}
         </span>
         {!isFallback && (
           <button
-            style={{ padding: '2px 8px', fontSize: 12 }}
+            className="btn btn-sm"
             onClick={() => pickDay(today)}
           >
             Vissza a mai naphoz
@@ -364,63 +358,52 @@ function toFullScreen() {
 
     {showDayPicker && (
       <div
-        style={{ position: 'fixed', inset: 0, zIndex: 9 }}
+        className="live-daypicker-backdrop"
         onClick={() => setShowDayPicker(false)}
       />
     )}
 
-     <div style={{position: 'absolute', right: 16, top: 16, display: 'flex',flexDirection: 'column',
-        gap: 8, zIndex: 10}}>
-        <button style={{ padding: 0, lineHeight: 0 }} onClick={toCenter}>
-          <Icon name={is_center ? "locateFixed" : "locate"}/>
+    <div className="live-map-controls">
+      <button className="live-map-btn" onClick={toCenter}>
+        <Icon name={is_center ? "locateFixed" : "locate"} />
+      </button>
+      <button className="live-map-btn" onClick={toFullScreen}>
+        <Icon name="fullScreen" />
+      </button>
+      <button className="live-map-btn" onClick={() => {
+        activeStyle.id === "openfreemap" ?
+          setActiveStyle(mapStyles.layers[1]) : setActiveStyle(mapStyles.layers[0]);
+      }}>
+        <Icon name="maplayer" />
+      </button>
+      <button className="live-map-btn" onClick={refress}>
+        <Icon name="refress" />
+      </button>
+      <div className="live-daypicker-wrap">
+        <button
+          className="live-map-btn"
+          disabled={isToday && pastDays.length === 0}
+          title="Előző napok"
+          onClick={() => setShowDayPicker(v => !v)}
+        >
+          <Icon name="calendar" color={isToday ? 'var(--color-base)' : 'var(--color-warning)'} />
         </button>
-        <button style={{ padding: 0, lineHeight: 0 }} onClick={toFullScreen}>
-          <Icon name="fullScreen" />
-        </button>
-        <button style={{ padding: 0, lineHeight: 0 }} onClick={() => {
-          activeStyle.id === "openfreemap" ? 
-            setActiveStyle(mapStyles.layers[1]) :  setActiveStyle(mapStyles.layers[0]);          
-        }}>
-          <Icon name="maplayer" />
-        </button>
-        <button style={{ padding: 0, lineHeight: 0 }} onClick={refress}>
-          <Icon name="refress" />
-        </button>
-        <div style={{ position: 'relative' }}>
-          <button
-            style={{ padding: 0, lineHeight: 0, opacity: isToday && pastDays.length === 0 ? 0.4 : 1 }}
-            disabled={isToday && pastDays.length === 0}
-            title="Előző napok"
-            onClick={() => setShowDayPicker(v => !v)}
-          >
-            <Icon name="calendar" color={isToday ? '#6f4e37' : '#D4813A'} />
-          </button>
 
-          {showDayPicker && (
-            <div style={{
-              position: 'absolute', right: 'calc(100% + 8px)', top: 0, minWidth: 130,
-              display: 'flex', flexDirection: 'column', gap: 2,
-              backgroundColor: '#ffffff', color: '#4A2E1F', borderRadius: 6,
-              padding: 4, fontSize: 13, boxShadow: '0 1px 6px rgba(0,0,0,0.35)'
-            }}>
-              {[today, ...pastDays].map((d) => (
-                <button
-                  key={d}
-                  style={{
-                    textAlign: 'left', padding: '6px 10px', lineHeight: 1.2,
-                    fontWeight: d === activeDay ? 700 : 400,
-                    backgroundColor: d === activeDay ? '#F2E7D5' : 'transparent',
-                    border: 'none', color: '#4A2E1F', whiteSpace: 'nowrap'
-                  }}
-                  onClick={() => pickDay(d)}
-                >
-                  {formatDayLabel(d, today)}
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-        <div style={{fontSize: 10, textAlign: 'center', padding: 2, color: '#6f4e37', backgroundColor: '#ffffff'}}>{zoom.toFixed(1)}</div>
+        {showDayPicker && (
+          <div className="live-daypicker">
+            {[today, ...pastDays].map((d) => (
+              <button
+                key={d}
+                className={d === activeDay ? 'live-daypicker-item active' : 'live-daypicker-item'}
+                onClick={() => pickDay(d)}
+              >
+                {formatDayLabel(d, today)}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+      <div className="live-map-zoom">{zoom.toFixed(1)}</div>
     </div>
     </div>
   );

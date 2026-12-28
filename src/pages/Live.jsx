@@ -1,16 +1,11 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import LiveMap from '../components/live/LiveMap';
 import LiveLogin from '../components/live/LiveLogin'
 import { useLiveCoordinates } from '../components/live/useLiveCoordinates';
 import { useLiveDaySelection } from '../services/query/liveQuery/useLiveDaySelection';
-import { Icon } from '../assets/ikons/MapIcons';
 import LiveFooter from '../components/live/LiveFooter'
 import './styles/Live.css';
-import logger from '../utils/Logger';
-import LoggerPanel from '../utils/LoggerPanel';
-
-const log = logger.scope("Live");
 
 export default function Live(){
 
@@ -27,11 +22,7 @@ export default function Live(){
 
     // melyik napot mutassuk: mai / automatikusan az utolsó adatos nap / kézzel választott
     const day = useLiveDaySelection(auth.user_id, days);
-    const { geojson, refetchMissingPoints, isRefetching } = useLiveCoordinates(auth.user_id, day.activeDay);
-
-    useEffect(() => {
-        //if(geojson.features.length > 0) log.info("Geojson is ready");
-    },[geojson]);
+    const { geojson, refetchMissingPoints } = useLiveCoordinates(auth.user_id, day.activeDay);
 
     return (
         <>
@@ -45,7 +36,6 @@ export default function Live(){
             </div>
             {!auth.is_ok && (<LiveLogin auth={auth} setAuth={setAuth} />)}
         </div>
-        <LoggerPanel />
         </>
     )
 }

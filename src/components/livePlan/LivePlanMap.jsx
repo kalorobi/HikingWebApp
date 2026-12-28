@@ -3,7 +3,6 @@ import {Map as MapView, Source, Layer, Marker, Popup} from 'react-map-gl/maplibr
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { Tooltip } from 'react-tooltip';
 import 'react-tooltip/dist/react-tooltip.css';
-//import { Mountains } from './LIvePlanMountains';
 import { MOUNTAINS } from '../../utils/mountains';
 import { centerOfMass } from '@turf/center-of-mass';
 import { destination } from "@turf/destination";
@@ -17,8 +16,6 @@ const log = logger.scope('LivePlanMap');
 export default function LivePlanMap({plans, selectedPlan, setSelectedPlan}){
 
     const mapRef = useRef(null);
-    const mapPlans = useRef(null);
-    const [selectedPoint, setSelectedPoint] = useState(null);
     const [coordinates, setCoordinates] = useState(new Map());
     const [hovering, setHovering] = useState(false);
 
