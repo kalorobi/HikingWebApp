@@ -5,7 +5,7 @@ import { useLivePlanRoutes } from '../services/query/livePlanQuery/useLivePlanRo
 import { useUpdateLivePlanRoute } from '../services/query/livePlanQuery/useLivePlanMutation';
 import './styles/LivePlanMountain.css';
 import ConfirmDialog from '../components/common/ConfirmDialog';
-import LivePlanLoading from '../components/livePlan/LivePlanLoading';
+import LoadingOverlay from '../components/common/LoadingOverlay';
 import { Icon } from '../assets/ikons/MapIcons';
 
 export default function LivePlanMountain(){
@@ -18,8 +18,7 @@ export default function LivePlanMountain(){
     const { data: routes = [], isLoading } = useLivePlanRoutes(mountain);
     const { mutate: updateRoute, isPending: isUpdating } = useUpdateLivePlanRoute();
 
-    if(isLoading) return (<LivePlanLoading />);
-    if(isUpdating) return (<div>UPDATE...</div>);
+    if(isLoading) return (<LoadingOverlay open />);
 
     function handleRouteClick(data, action) {
         if (!action) {
@@ -85,6 +84,7 @@ export default function LivePlanMountain(){
             />
 
 
+            <LoadingOverlay open={isUpdating} text="Mentés..." />
         </div>
     );
 }

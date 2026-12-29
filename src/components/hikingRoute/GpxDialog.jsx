@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { listGpxFiles } from '../../services/supabase/storageGpx';
+import LoadingOverlay from '../common/LoadingOverlay';
 import './GpxDialog.css';
 
 // loadList: () => Promise<string[]>  -> elérhető gpx fájlnevek listája
@@ -63,7 +64,6 @@ export default function GpxDialog({ open, onSelect, onCancel, usedFiles = [] }) 
                 />
 
                 <div className="gpxDialogList">
-                    {loading && <div className="gpxDialogEmpty">Betöltés...</div>}
                     {!loading && filteredFiles.length === 0 && (
                         <div className="gpxDialogEmpty">Nincs találat</div>
                     )}
@@ -101,6 +101,7 @@ export default function GpxDialog({ open, onSelect, onCancel, usedFiles = [] }) 
                     </button>
                 </div>
             </div>
+            <LoadingOverlay open={loading} />
         </div>
     );
 }

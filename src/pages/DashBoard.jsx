@@ -9,6 +9,7 @@ import {
   LabelList,
 } from "recharts";
 import { supabase } from '../services/SupabaseClient';
+import LoadingOverlay from "../components/common/LoadingOverlay";
 import "./styles/DashBoard.css";
 
 function formatDateLabel(isoDate) {
@@ -170,11 +171,10 @@ export default function DashBoard() {
         <span className="visitors-dashboard__total-label">összes látogatás</span>
       </div>
 
-      {loading ? (
-        <p className="dashboard-status">Betöltés…</p>
-      ) : error ? (
+      <LoadingOverlay open={loading} />
+      {error ? (
         <p className="dashboard-status">Hiba: {error}</p>
-      ) : (
+      ) : !loading && (
         <>
           <div className="visitors-dashboard__chart">
             <ResponsiveContainer width="100%" height={160}>

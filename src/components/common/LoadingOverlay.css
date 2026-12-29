@@ -1,6 +1,6 @@
 .loadingOverlay {
   background: var(--overlay-bg-soft);
-  z-index: var(--z-modal);
+  z-index: var(--z-loading);
 }
 
 .loadingCard {
