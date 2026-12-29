@@ -4,7 +4,7 @@ import MountainCard from "../components/livePlan/LivePlanMountainCard";
 import { useLivePlanMountains } from "../services/query/livePlanQuery/useLivPlanMountains";
 import { useCurrentLiveUserId } from "../services/query/livePlanQuery/useCurrentLiveUserId";
 import './styles/LivePlanMobile.css'
-import LivePlanLoading from "../components/livePlan/LivePlanLoading";
+import LoadingOverlay from "../components/common/LoadingOverlay";
 
 export default function LivePlanMobile(){
   const navigate = useNavigate();
@@ -35,7 +35,7 @@ export default function LivePlanMobile(){
   );
 }, [isSuccess, mountains]);
 
-  if(isUserLoading || isLoading) return (<LivePlanLoading />);
+  if(isUserLoading || isLoading) return (<LoadingOverlay open />);
 
   if(!liveUserId) {
     return (

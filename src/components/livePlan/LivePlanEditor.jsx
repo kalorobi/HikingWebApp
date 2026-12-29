@@ -4,6 +4,7 @@ import length from '@turf/length';
 import './LivePlanEditor.css';
 import LivePlanEditorMap from './LivePlanEditorMap';
 import ConfirmDialog from '../common/ConfirmDialog';
+import LoadingOverlay from '../common/LoadingOverlay';
 import { usePlanRoute } from './usePlanRoute';
 import { parsePlanGeojson, buildPlanGeojson, routeFeature, splitLinks, normalizeLink } from './planGeojson';
 import { useSaveLivePlanRoute } from '../../services/query/livePlanQuery/useLivePlanMutation';
@@ -357,6 +358,7 @@ export default function LivePlanEditor({ plan, userId, mountains, onClose, onSav
                 onCancel={() => setDialog(null)}
                 onConfirm={() => { edit(setKeptLines, []); setMode('route'); setDialog(null); }}
             />
+            <LoadingOverlay open={isPending} text="Mentés..." />
         </div>
     );
 }

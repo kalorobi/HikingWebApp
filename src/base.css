@@ -50,7 +50,6 @@
   --text-lg:    16px;
   --text-xl:    18px;
   --text-2xl:   21px;
-  --text-3xl:   28px;
   --text-4xl:   38px;
 
   --font-body:  'Special Elite', system-ui, sans-serif;
@@ -95,6 +94,7 @@
   --z-modal:    2000;
   --z-editor:   9000;
   --z-confirm:  10000;
+  --z-loading:  11000;
 
   --leading-snug:   1.4;
   --leading-normal: 1.6;

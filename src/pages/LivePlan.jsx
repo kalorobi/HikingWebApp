@@ -7,6 +7,7 @@ import LivePlanEditor from '../components/livePlan/LivePlanEditor';
 import { useCurrentLiveUserId } from '../services/query/livePlanQuery/useCurrentLiveUserId';
 import { useAuth } from '../services/auth/AuthContext';
 import IconButton from '../components/common/IconButton';
+import LoadingOverlay from '../components/common/LoadingOverlay';
 import { Tooltip } from 'react-tooltip';
 import logger from '../utils/Logger';
 import length from '@turf/length';
@@ -54,7 +55,9 @@ export default function LivePlan(){
     const { signOut } = useAuth();
 
     const [plans, setPlans] = useState([]);
+    const [loadedUserId, setLoadedUserId] = useState(null);
     const { data: liveUserId, isLoading: isUserLoading } = useCurrentLiveUserId();
+    const isLoadingPlans = Boolean(liveUserId) && loadedUserId !== liveUserId;
 
     const [selectedPlan, setSelectedPlan] = useState(null);
     // null: zárva, { plan: null }: új terv, { plan }: módosítás
@@ -72,12 +75,18 @@ export default function LivePlan(){
 
     useEffect(() => {
         if (isUserLoading || !liveUserId) return;
+        let cancelled = false;
 
         async function load() {
-            const temp = await fetchAllPlannedRoutes(liveUserId);
-            if(temp) setPlans(temp);
+            try {
+                const temp = await fetchAllPlannedRoutes(liveUserId);
+                if (!cancelled && temp) setPlans(temp);
+            } finally {
+                if (!cancelled) setLoadedUserId(liveUserId);
+            }
         }
         load();
+        return () => { cancelled = true; };
     },[liveUserId, isUserLoading]);
 
     useEffect(() => {
@@ -168,6 +177,7 @@ export default function LivePlan(){
                     onSaved={handleSaved}
                 />
             )}
+            <LoadingOverlay open={isUserLoading || isLoadingPlans} />
         </div>
     );
 }

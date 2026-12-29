@@ -5,6 +5,7 @@ import ProtectedRoute from './services/auth/ProtectedRoute';
 import Home from './pages/Home';
 import { NotFound } from './pages/NotFound';
 import VisitorsLog from './services/VisitorsLog';
+import LoadingOverlay from './components/common/LoadingOverlay';
 import './base.css';
 
 // Csak akkor töltődnek le, amikor a felhasználó tényleg megnyitja az adott oldalt
@@ -23,7 +24,7 @@ function App() {
       <Router>
         {import.meta.env.PROD && <VisitorsLog />}
 
-        <Suspense fallback={<div>Betöltés...</div>}>
+        <Suspense fallback={<LoadingOverlay open />}>
           <Routes>
             <Route path="/" element={<Home />} />
 

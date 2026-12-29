@@ -53,6 +53,8 @@ export default function HikingRoute(){
     const [gpxDialogOpen, setGpxDialogOpen] = useState(false);
     const [gpxGeojson, setGpxGeojson] = useState(null);
     const [gpxTime, setGpxTime] = useState(null);
+    const [gpxLoading, setGpxLoading] = useState(false);
+    const [syncing, setSyncing] = useState(false);
 
     //Térképen kijelölt szakasz kibővítve a következő elágazásig!
     const { selectedWays, selectedRelations } = useSelectedWays(geojson, selectedFeatureId);
@@ -75,21 +77,25 @@ export default function HikingRoute(){
 
     const handleGpxDialogSelect = async (fileName) => {
         setGpxDialogOpen(false);
+        setGpxLoading(true);
+        try {
+            const gpx = await downloadGpx(fileName);
+            
+            const g = gpxToGeoJSON(gpx);
+            g.features[0].properties.name = fileName;
 
-        const gpx = await downloadGpx(fileName);
-        
-        const g = gpxToGeoJSON(gpx);
-        g.features[0].properties.name = fileName;
+            setGpxGeojson(g);
 
-        setGpxGeojson(g);
+            const gpxDate = new Date(
+                2000 + Number(fileName.slice(0, 2)),
+                Number(fileName.slice(2, 4)) - 1,
+                Number(fileName.slice(4, 6))
+            );
 
-        const gpxDate = new Date(
-            2000 + Number(fileName.slice(0, 2)),
-            Number(fileName.slice(2, 4)) - 1,
-            Number(fileName.slice(4, 6))
-        );
-
-        setGpxTime(gpxDate);
+            setGpxTime(gpxDate);
+        } finally {
+            setGpxLoading(false);
+        }
     };
 
     const handleGpxOk = () => {
@@ -109,14 +115,15 @@ export default function HikingRoute(){
     };
 
     const handleSync = async () => {
+        setSyncing(true);
         try {
             await syncToSupabase();
-                askConfirm(
-                    'Feltöltés',
-                    `${mountain.label} adatai sikeresen feltöltve.`,
-                    () => {},
-                    false
-                );
+            askConfirm(
+                'Feltöltés',
+                `${mountain.label} adatai sikeresen feltöltve.`,
+                () => {},
+                false
+            );
         } catch (e) {
             askConfirm(
                 'Hiba',
@@ -124,6 +131,8 @@ export default function HikingRoute(){
                 () => {},
                 false
             );
+        } finally {
+            setSyncing(false);
         }
     };
 
@@ -254,7 +263,7 @@ export default function HikingRoute(){
             </div>
         </div>
 
-        <LoadingOverlay open={loading} />
+        <LoadingOverlay open={loading || gpxLoading || syncing} text={syncing ? 'Feltöltés...' : 'Betöltés...'} />
 
         {showStats && (
             <HikingRouteStat geojson={geojson} onClose={() => setShowStats(false)} />
