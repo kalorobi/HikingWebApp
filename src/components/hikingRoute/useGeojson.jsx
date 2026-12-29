@@ -42,12 +42,16 @@ export function useGeojson(mountainId) {
     [mergedGeojson, edits]
   );
 
+  const invalidMountain = !mountainId || !region;
+  const invalidMountainError = useMemo(
+    () => (invalidMountain ? new Error(`Ismeretlen hegység: ${mountainId ?? '-'}`) : null),
+    [invalidMountain, mountainId]
+  );
+
   // --- 1. lépés: induláskor (és hegységváltáskor) ellenőrzés, letöltés ha kell ---
   useEffect(() => {
-    if (!mountainId || !region) {
+    if (invalidMountain) {
       log.error('Ismeretlen hegység', mountainId);
-      setError(new Error(`Ismeretlen hegység: ${mountainId ?? '-'}`));
-      setLoading(false);
       return;
     }
 
@@ -108,7 +112,7 @@ export function useGeojson(mountainId) {
         if (token === loadTokenRef.current) setLoading(false);
       }
     })();
-  }, [mountainId, region]);
+  }, [mountainId, region, invalidMountain]);
 
   // --- 2. lépés: szerkesztés(ek) mentése (db + state) ---
   // featureIds lehet egyetlen id vagy id-tömb is; a payload minden érintett feature-re ugyanaz.
@@ -292,8 +296,8 @@ export function useGeojson(mountainId) {
   return {
     mountain,
     geojson: mergedGeojson,
-    loading,
-    error,
+    loading: invalidMountain ? false : loading,
+    error: invalidMountainError ?? error,
     pendingEditsCount: edits.length,
     canUndo: edits.length > 0,
     editedGeojson,

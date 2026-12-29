@@ -8,18 +8,18 @@ import './GpxDialog.css';
 // onSelect: (fileName: string) => void
 // onCancel: () => void
 export default function GpxDialog({ open, onSelect, onCancel, usedFiles = [] }) {
+    if (!open) return null;
+    return <GpxDialogContent onSelect={onSelect} onCancel={onCancel} usedFiles={usedFiles} />;
+}
+
+function GpxDialogContent({ onSelect, onCancel, usedFiles = [] }) {
     const [files, setFiles] = useState([]);
-    const [loading, setLoading] = useState(false);
+    const [loading, setLoading] = useState(true);
     const [filter, setFilter] = useState('');
     const [selected, setSelected] = useState(null);
 
     useEffect(() => {
-        if (!open) return;
-        setFilter('');
-        setSelected(null);
-
         let cancelled = false;
-        setLoading(true);
         Promise.resolve(listGpxFiles())
             .then((list) => {
                 if (!cancelled) setFiles(list ?? []);
@@ -33,7 +33,7 @@ export default function GpxDialog({ open, onSelect, onCancel, usedFiles = [] }) 
             });
 
         return () => { cancelled = true; };
-    }, [open]);
+    }, []);
 
     const usedSet = useMemo(() => new Set(usedFiles), [usedFiles]);
 
@@ -42,8 +42,6 @@ export default function GpxDialog({ open, onSelect, onCancel, usedFiles = [] }) 
         if (!f) return files;
         return files.filter((name) => name.toLowerCase().includes(f));
     }, [files, filter]);
-
-    if (!open) return null;
 
     const handleOk = () => {
         if (!selected) return;

@@ -1,5 +1,4 @@
-import { useEffect, useState } from 'react';
-import { Tooltip } from 'react-tooltip';
+import { useMemo } from 'react';
 import LiveView from './LiveView'
 import { Icon } from '../../assets/ikons/MapIcons';
 import './LiveFooter.css';
@@ -18,24 +17,14 @@ function calcUp(coordinates) {
 }
 
 export default function LiveFooter({geojson, auth}){
-    const [km, setKm] = useState(0);
-    const [meter, setMeter] = useState(0);
-
-    useEffect(() => {
-        if(!geojson) return;
-        const live = geojson.features?.filter(f => f.properties.routeType === 'live-flat')[0];
-
-        // másik napra váltáskor ne ragadjon be az előző nap értéke
-        if(!live) {
-            setKm(0);
-            setMeter(0);
-            return;
-        }
-
-        setKm((live.properties?.summary?.distance / 1000).toFixed(1));
-        setMeter(calcUp(live.geometry?.coordinates));
-
-    },[geojson]);
+    const { km, meter } = useMemo(() => {
+        const live = geojson?.features?.find(f => f.properties.routeType === 'live-flat');
+        if (!live) return { km: 0, meter: 0 };
+        return {
+            km: (live.properties?.summary?.distance / 1000).toFixed(1),
+            meter: calcUp(live.geometry?.coordinates),
+        };
+    }, [geojson]);
 
     return (
         <>

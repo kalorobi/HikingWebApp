@@ -7,6 +7,10 @@ import { useLiveDaySelection } from '../services/query/liveQuery/useLiveDaySelec
 import LiveFooter from '../components/live/LiveFooter'
 import LoadingOverlay from '../components/common/LoadingOverlay';
 import './styles/Live.css';
+import logger from '../utils/Logger';
+import LoggerPanel from '../utils/LoggerPanel';
+
+const log = logger.scope("Live");
 
 export default function Live(){
 
@@ -14,11 +18,24 @@ export default function Live(){
     const [searchParams] = useSearchParams();
     const urlKey = searchParams.get('key');
     const days = searchParams.get('days') ?? 1;
-    const [auth, setAuth] = useState({
-        user: user ?? null,
-        key: urlKey ?? null,
-        user_id: -1,
-        is_ok: false
+    const [auth, setAuth] = useState(() => {
+        const fallback = {
+            user: user ?? null,
+            key: urlKey ?? null,
+            user_id: -1,
+            is_ok: false
+        };
+        if (!user || !urlKey) return fallback;
+        try {
+            const cached = sessionStorage.getItem(`session_auth:${user}`);
+            if (cached) {
+                const parsed = JSON.parse(cached);
+                if (parsed?.key === urlKey && parsed?.is_ok) return parsed;
+            }
+        } catch {
+            // hibás cache esetén marad az alapállapot
+        }
+        return fallback;
     });
 
     // melyik napot mutassuk: mai / automatikusan az utolsó adatos nap / kézzel választott
@@ -42,6 +59,7 @@ export default function Live(){
             {!auth.is_ok && (<LiveLogin auth={auth} setAuth={setAuth} />)}
         </div>
         <LoadingOverlay open={isRefetching} text="Frissítés..." />
+        <LoggerPanel />
         </>
     )
 }

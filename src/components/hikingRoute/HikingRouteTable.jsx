@@ -15,19 +15,31 @@ export default function HikingRouteTable({
   onSetVisited
 }) {
 
-  const [viewIds, setViewIds] = useState(new Set());
+  const [syncedWays, setSyncedWays] = useState(null);
+  const [viewIds, setViewIds] = useState(() => new Set());
+  const [syncedGpxTime, setSyncedGpxTime] = useState(gpxTime);
   const [selectedDate, setSelectedDate] = useState(() => new Date().toISOString().slice(0, 10));
 
-  // Korábban látogatott utak alapértelmezett kijelölése
-  useEffect(() => {
-    const initial = new Set(
+  // Korábban nem látogatott utak alapértelmezett kijelölése selectedWays-váltáskor
+  if (selectedWays !== syncedWays) {
+    setSyncedWays(selectedWays);
+    setViewIds(new Set(
       selectedWays.features
         .filter(f => f.properties.visited === false)
         .map(f => f.id)
-    );
+    ));
+  }
 
-    setViewIds(initial);
-  }, [selectedWays]);
+  // GPX dátum átvétele változáskor
+  if (gpxTime !== syncedGpxTime) {
+    setSyncedGpxTime(gpxTime);
+    if (gpxTime) {
+      const year = gpxTime.getFullYear();
+      const month = String(gpxTime.getMonth() + 1).padStart(2, '0');
+      const day = String(gpxTime.getDate()).padStart(2, '0');
+      setSelectedDate(`${year}-${month}-${day}`);
+    }
+  }
 
   // A kijelölt utak megjelenítése a térképen
   useEffect(() => {
@@ -39,17 +51,6 @@ export default function HikingRouteTable({
         : null
     );
   }, [selectedWays, viewIds, setSelectedWaysView]);
-
-  // GPX dátum átvétele
-  useEffect(() => {
-    if (!gpxTime) return;
-
-    const year = gpxTime.getFullYear();
-    const month = String(gpxTime.getMonth() + 1).padStart(2, '0');
-    const day = String(gpxTime.getDate()).padStart(2, '0');
-
-    setSelectedDate(`${year}-${month}-${day}`);
-  }, [gpxTime]);
 
   function handleRowClick(feature) {
     const id = feature.id;

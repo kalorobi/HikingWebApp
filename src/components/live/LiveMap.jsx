@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {Map, Source, Layer, Marker, Popup} from 'react-map-gl/maplibre';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import './LiveMap.css';
@@ -13,6 +13,11 @@ import LiveMapLegend from './LiveMapLegend';
 import { formatDayLabel } from '../../utils/liveDates';
 
 const log = logger.scope("LiveMap");
+const INITIAL_POPUP = {
+  txt: "Túra még nem indult el!",
+  longitude: 19.826587,
+  latitude: 47.9263058,
+};
 
 function formatPointDateTime(feature) {
   const createdAt = feature?.properties?.created_at;
@@ -30,55 +35,46 @@ export default function LiveMap({geojson, refress, auth, day}) {
   const fitOnNextData = useRef(false);
   const hadLastPoint = useRef(false);
 
-  const [lastPoint, setLastPoint] = useState(null);
   const mapRef = useRef(null);
-  const [showPopup, setShowPopup] = useState({
-    "show": true, 
-    "txt": "Túra még nem indult el!",
-    "longitude": 19.826587,
-    "latitude": 47.9263058,
-  });
+  const [popupDismissed, setPopupDismissed] = useState(false);
   const [zoom, setZoom] = useState(0);
   const [is_center, setIs_center] = useState(true);
   const [activeStyle, setActiveStyle] = useState(mapStyles.layers[0]);
 
-  useEffect(() => {
-    const lastPointFeature = geojson?.features?.findLast(
+  const lastPoint = useMemo(
+    () => geojson?.features?.findLast(
       f => f.geometry?.type === 'Point' && f.properties?.mode != null
-    );
+    ) ?? null,
+    [geojson]
+  );
 
-    if (!lastPointFeature) {
-      // másik napra váltáskor ne maradjon ott az előző nap utolsó pontja
-      setLastPoint(null);
+  const showStartPopup = !lastPoint && !popupDismissed;
 
-      // ha az előbb még volt pont (pl. előző napról visszaváltunk egy olyan mai napra,
-      // amelyhez még nincs adat), visszaállítjuk a kezdő állapotot: "Túra még nem
-      // indult el" felirat + kezdő nézet. Csak egyszer, hogy a geojson más okból
-      // (pl. tervezett útvonal betöltése) történő változása ne rántsa el a térképet.
-      if (hadLastPoint.current) {
-        hadLastPoint.current = false;
-        setShowPopup(prev => ({ ...prev, show: true }));
-        mapRef.current?.getMap().easeTo({
-          center: [mapStyles.mapCenter.longitude, mapStyles.mapCenter.latitude],
-          zoom: mapStyles.mapCenter.zoom,
-          duration: 1000,
-        });
-        setIs_center(true);
-      }
+  useEffect(() => {
+    if (lastPoint) {
+      hadLastPoint.current = true;
       return;
     }
 
-    log.info('lastPoint', lastPointFeature)
-
-    hadLastPoint.current = true;
-    setShowPopup(prev => ({ ...prev, show: false }));
-    setLastPoint(lastPointFeature);
-  }, [geojson]);
+    // ha az előbb még volt pont (pl. előző napról visszaváltunk egy olyan mai napra,
+    // amelyhez még nincs adat), visszaállítjuk a kezdő nézetet. Csak egyszer, hogy
+    // a geojson más okból (pl. tervezett útvonal betöltése) történő változása ne rántsa el a térképet.
+    if (hadLastPoint.current) {
+      hadLastPoint.current = false;
+      mapRef.current?.getMap().easeTo({
+        center: [mapStyles.mapCenter.longitude, mapStyles.mapCenter.latitude],
+        zoom: mapStyles.mapCenter.zoom,
+        duration: 1000,
+      });
+    }
+  }, [lastPoint]);
 
 function pickDay(d) {
   setShowDayPicker(false);
   if (!selectDay || d === activeDay) return;
 
+  setPopupDismissed(false);
+  setIs_center(d === today);
   fitOnNextData.current = d !== today;
   selectDay(d);
 }
@@ -88,7 +84,7 @@ const lastPointLabel = formatPointDateTime(lastPoint);
 function toCenter() {
   const center = lastPoint
     ? lastPoint.geometry.coordinates
-    : [showPopup.longitude, showPopup.latitude];
+    : [INITIAL_POPUP.longitude, INITIAL_POPUP.latitude];
 
   if (!center) return;
 
@@ -111,7 +107,7 @@ function toFullScreen() {
 
   if (!liveFeatures?.length) {
     mapRef.current?.getMap().easeTo({
-      center: [showPopup.longitude, showPopup.latitude],
+      center: [INITIAL_POPUP.longitude, INITIAL_POPUP.latitude],
       zoom: 15,
       duration: 1000,
     });
@@ -125,7 +121,7 @@ function toFullScreen() {
 
   if (minLng == null) {
     mapRef.current?.getMap().easeTo({
-      center: [showPopup.longitude, showPopup.latitude],
+      center: [INITIAL_POPUP.longitude, INITIAL_POPUP.latitude],
       zoom: 15,
       duration: 1000,
     });
@@ -152,17 +148,25 @@ function toFullScreen() {
     if (fitOnNextData.current) {
       fitOnNextData.current = false;
       toFullScreen();
-      setIs_center(false);
       return;
     }
 
-    mapRef.current?.getMap().easeTo({
+    const map = mapRef.current?.getMap();
+    if (!map) return;
+
+    const handleMoveEnd = (e) => {
+      if (!e.originalEvent) setIs_center(true);
+    };
+    map.once('moveend', handleMoveEnd);
+    map.easeTo({
       center: lastPoint.geometry.coordinates,
       zoom: 15,
       duration: 2000,
     });
 
-    setIs_center(true);
+    return () => {
+      map.off('moveend', handleMoveEnd);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lastPoint]);
 
@@ -289,15 +293,15 @@ function toFullScreen() {
         }}
       />
     </Source>
-    {showPopup.show && (
+    {showStartPopup && (
       <Popup
-        longitude={showPopup.longitude}
-        latitude={showPopup.latitude}
+        longitude={INITIAL_POPUP.longitude}
+        latitude={INITIAL_POPUP.latitude}
         anchor="bottom"
-        onClose={() => setShowPopup(prev => ({...prev, show: false}))}
+        onClose={() => setPopupDismissed(true)}
       >
        <div>
-        {showPopup.txt}
+        {INITIAL_POPUP.txt}
       </div>
       </Popup>
     )}
