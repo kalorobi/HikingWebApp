@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import {Map as MapView, Source, Layer, Marker, Popup} from 'react-map-gl/maplibre';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { Tooltip } from 'react-tooltip';
@@ -13,10 +13,18 @@ import logger from '../../utils/Logger';
 
 const log = logger.scope('LivePlanMap');
 
+function idHash(id) {
+    const str = String(id ?? '');
+    let hash = 0;
+    for (let i = 0; i < str.length; i++) {
+        hash = (hash * 31 + str.charCodeAt(i)) >>> 0;
+    }
+    return hash;
+}
+
 export default function LivePlanMap({plans, selectedPlan, setSelectedPlan}){
 
     const mapRef = useRef(null);
-    const [coordinates, setCoordinates] = useState(new Map());
     const [hovering, setHovering] = useState(false);
 
     // csak a geojsonnal rendelkező terveknek van vonal-rétege; a kattintható réteg
@@ -32,32 +40,33 @@ export default function LivePlanMap({plans, selectedPlan, setSelectedPlan}){
         if (plan) setSelectedPlan(plan);
     }
 
-    useEffect(() => {
-        if(!plans) return;
+    const coordinates = useMemo(() => {
         const tempCoord = new Map();
-        plans.forEach( plan => {
-            if(plan.geojson?.features?.length > 0){
+        if (!plans) return tempCoord;
+
+        plans.forEach((plan) => {
+            if (plan.geojson?.features?.length > 0) {
                 const feature = centerOfMass(plan.geojson);
-                tempCoord.set(plan.id, feature.geometry.coordinates)
-            }
-            else{
+                tempCoord.set(plan.id, feature.geometry.coordinates);
+            } else {
                 const po = point(
-                    [MOUNTAINS[plan.mountain.toLowerCase()]?.lng || 0, 
+                    [MOUNTAINS[plan.mountain.toLowerCase()]?.lng || 0,
                     MOUNTAINS[plan.mountain.toLowerCase()]?.lat || 0]
                 );
-                if(po.geometry.coordinates[0] === 0 && po.geometry.coordinates[1] === 0)
+                if (po.geometry.coordinates[0] === 0 && po.geometry.coordinates[1] === 0)
                     log.warn('Mountains data is empty', plan.mountain);
 
-                const bearing = (Math.floor(Math.random() * 25) * 15 ) -180;
-                const desc = Math.floor(Math.random() * 100) + 100;
+                const seed = idHash(plan.id);
+                const bearing = ((seed % 25) * 15) - 180;
+                const desc = ((seed >> 5) % 100) + 100;
 
                 const dest = destination(po, desc, bearing, { units: "meters" });
                 tempCoord.set(plan.id, dest.geometry.coordinates);
             }
-        })
+        });
 
-        setCoordinates(tempCoord);
-    },[plans]);
+        return tempCoord;
+    }, [plans]);
 
     useEffect(() => {
         if (

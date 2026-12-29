@@ -18,12 +18,10 @@ export default function LiveLogin({ auth, setAuth }) {
   const [userName, setUserName] = useState(auth.user ?? '');
   const [password, setPassword] = useState(auth.key ?? '');
   const [error, setError] = useState(null);
-  const [isChecking, setIsChecking] = useState(false);
+  const [isChecking, setIsChecking] = useState(() => Boolean(auth.user && auth.key && !auth.is_ok));
 
-  // közös belépési logika - ugyanezt hívja a linkből (URL user+key) érkező
-  // automatikus ellenőrzés ÉS a telefonon lediktálva, kézzel beírt user+key is.
-  // shouldNavigate: csak kézi beírásnál írjuk át az URL-t /live/:user?key=...-re
-  // (hogy F5 után is működjön) - linkből érkezéskor már ott van, nincs mit átírni.
+  // közös belépési logika - kézi beírásnál hívjuk, és sikeres belépéskor átírja
+  // az URL-t /live/:user?key=...-re, hogy F5 után is működjön.
   async function attemptLogin(userVal, keyVal, { shouldNavigate }) {
     if (!userVal || !keyVal) return;
 
@@ -66,10 +64,31 @@ export default function LiveLogin({ auth, setAuth }) {
   }
 
   // linkből (URL user+key) érkező automatikus ellenőrzés, csak mountkor
+  // (a sessionStorage cache-t már a Live.jsx useState inicializátora betöltötte)
   useEffect(() => {
-    if (auth.user && auth.key && !auth.is_ok) {
-      attemptLogin(auth.user, auth.key, { shouldNavigate: false });
+    if (!auth.user || !auth.key || auth.is_ok) return;
+    let cancelled = false;
+
+    async function verifyLink() {
+      try {
+        const userId = await checkUser(auth.user, auth.key);
+        if (cancelled) return;
+        if (!userId) {
+          setError('Hibás felhasználónév vagy kód.');
+          return;
+        }
+        const updatedAuth = { user: auth.user, key: auth.key, user_id: userId, is_ok: true };
+        setAuth(updatedAuth);
+        setSession({ key: sessionCacheKey(auth.user), value: JSON.stringify(updatedAuth) });
+      } catch {
+        if (!cancelled) setError('Kapcsolati hiba. Próbáld újra.');
+      } finally {
+        if (!cancelled) setIsChecking(false);
+      }
     }
+
+    verifyLink();
+    return () => { cancelled = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

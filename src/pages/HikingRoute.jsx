@@ -26,14 +26,18 @@ export default function HikingRoute(){
         ? resolvedMountain
         : defaultMountain;
 
-    const [showStats, setShowStats] = useState(false);
-
     // Ismeretlen hegység esetén átirányítás az alapértelmezett hegységre
     useEffect(() => {
         if (!resolvedMountain?.id && defaultMountain?.id) {
             navigate(`/hikingRoute/${defaultMountain.id}`, { replace: true });
         }
     }, [resolvedMountain, defaultMountain, navigate]);
+
+    return <HikingRouteContent key={mountain.id} mountain={mountain} />;
+}
+
+function HikingRouteContent({ mountain }) {
+    const [showStats, setShowStats] = useState(false);
 
     //Térképen kijelölt szakasz
     const [selectedFeatureId, setSelectedFeatureId] = useState(null);
@@ -60,20 +64,6 @@ export default function HikingRoute(){
     const { selectedWays, selectedRelations } = useSelectedWays(geojson, selectedFeatureId);
 
     const fileInputRef = useRef(null);
-
-    // hegységváltáskor a helyi (nem a hook-ban tárolt) kijelölések, betöltött gpx
-    // nem maradhatnak - azok az előző hegység feature-eire mutatnának.
-    // (Ha a route-ban `key={mountainParam}`-ot adsz a komponensnek, ez a effekt
-    // feleslegessé válik, mert teljes remount történik.)
-    useEffect(() => {
-        setSelectedFeatureId(null);
-        setSelectedWaysView(null);
-        setGpxGeojson(null);
-        setGpxTime(null);
-        setConfirmState(null);
-        setGpxDialogOpen(false);
-        if (fileInputRef.current) fileInputRef.current.value = '';
-    }, [mountainParam]);
 
     const handleGpxDialogSelect = async (fileName) => {
         setGpxDialogOpen(false);

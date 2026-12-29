@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { segmentHikingRuns } from './hikingSegments'
 import { fetchOrsRoute } from '../../services/api/fetchOrsRoute'
 import logger from '../../utils/Logger';
@@ -15,15 +15,13 @@ export function useOrsSnappedSegments(livePoints) {
   const [flatSegments, setFlatSegments] = useState([]);
   const orsCache = useRef({});
  
-  useEffect(() => {
+  const validSegments = useMemo(
+    () => segmentHikingRuns(livePoints).filter(seg => seg.length >= 2),
+    [livePoints]
+  );
 
-    const hikingSegments = segmentHikingRuns(livePoints);
-    const validSegments = hikingSegments.filter(seg => seg.length >= 2);
- 
-    if (validSegments.length === 0) {
-      setFlatSegments(prev => (prev.length === 0 ? prev : []));
-      return;
-    }
+  useEffect(() => {
+    if (validSegments.length === 0) return;
  
     let cancelled = false;
  
@@ -85,7 +83,7 @@ export function useOrsSnappedSegments(livePoints) {
  
     buildAll();
     return () => { cancelled = true; };
-  }, [livePoints]);
+  }, [validSegments]);
  
-  return flatSegments;
+  return validSegments.length === 0 ? [] : flatSegments;
 }
