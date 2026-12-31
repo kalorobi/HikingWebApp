@@ -60,6 +60,7 @@
 .visitors-dashboard__table th:first-child,
 .visitors-dashboard__table td:first-child {
   width: 70%;
+  overflow-wrap: anywhere;
 }
 
 .visitors-dashboard__table th:last-child,

@@ -10,13 +10,18 @@ const PAST_DAYS_STALE_MS = 5 * 60 * 1000;
 // "Ma" kézi kiválasztása: nem a dátumot tároljuk, hogy éjfél után is a MAI napot jelentse
 const TODAY_PIN = 'today';
 
+function parseMaxDays(value) {
+  const parsed = Math.floor(Number(value));
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : MAX_PAST_DAYS;
+}
+
 // Eldönti, melyik napot jelenítse meg a /live oldal:
 //  - a felhasználó által kézzel választott napot, ha van ilyen;
 //  - különben a mait, ha már vannak mai pontok;
 //  - különben (ma még nincs adat) az utolsó adatos napot -> "utolsó ismert pozíció".
 export function useLiveDaySelection(user_id, days) {
   const enabled = user_id != null && user_id >= 0;
-  const userPastDays = days ? days : MAX_PAST_DAYS;
+  const userPastDays = parseMaxDays(days);
   const [selectedDay, setSelectedDay] = useState(null);
   const today = toLocalDateString();
 
@@ -25,7 +30,7 @@ export function useLiveDaySelection(user_id, days) {
   const todayQuery = useQuery({ ...livePointsQueryOptions(user_id, today), enabled });
 
   const pastDaysQuery = useQuery({
-    queryKey: ['liveDays', user_id, today],
+    queryKey: ['liveDays', user_id, today, userPastDays],
     queryFn: () => fetchPreviousLiveDays(user_id, userPastDays),
     enabled,
     staleTime: PAST_DAYS_STALE_MS,

@@ -5,6 +5,7 @@ import LivePlanTable from '../components/livePlan/LivePlanTable';
 import LivePlanMap from '../components/livePlan/LivePlanMap';
 import LivePlanEditor from '../components/livePlan/LivePlanEditor';
 import { useCurrentLiveUserId } from '../services/query/livePlanQuery/useCurrentLiveUserId';
+import { livePlanQueryClient } from '../services/query/livePlanQuery/LivePlanQueryClient';
 import { useAuth } from '../services/auth/AuthContext';
 import IconButton from '../components/common/IconButton';
 import LoadingOverlay from '../components/common/LoadingOverlay';
@@ -102,6 +103,7 @@ export default function LivePlan(){
     }
 
     async function handleLogout() {
+        livePlanQueryClient.clear();
         await signOut();
         navigate('/login', { replace: true });
     }
