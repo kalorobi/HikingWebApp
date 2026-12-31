@@ -50,7 +50,7 @@ function HikingRouteContent({ mountain }) {
     };
 
     //Supabase storage-ből letöltött geojson (az adott hegységé)
-    const { geojson, editedGeojson, loading, error, setVisited, cutWay, undoLastEdit,
+    const { geojson, editedGeojson, loading, error, clearError, setVisited, cutWay, undoLastEdit,
         syncToSupabase, pendingEditsCount, forceRefresh, addGpx } = useGeojson(mountain?.id ?? null);
 
     const usedGpxNames = geojson?.metadata?.gpxes?.map(g => g.name) ?? [];
@@ -276,7 +276,7 @@ function HikingRouteContent({ mountain }) {
             cancel={false}
             title="Hiba"
             text={error?.message ?? ''}
-            onConfirm={() => {}}
+            onConfirm={clearError}
         />
 
         <GpxDialog

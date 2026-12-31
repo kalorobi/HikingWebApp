@@ -9,14 +9,38 @@ import {
   LabelList,
 } from "recharts";
 import { supabase } from '../services/SupabaseClient';
+import { toLocalDateString, startOfLocalDay } from '../utils/liveDates';
 import LoadingOverlay from "../components/common/LoadingOverlay";
 import "./styles/DashBoard.css";
 
-function formatDateLabel(isoDate) {
-  const d = new Date(isoDate);
-  const day = String(d.getDate()).padStart(2, "0");
-  const month = String(d.getMonth() + 1).padStart(2, "0");
+const PAGE_SIZE = 1000;
+const MAX_ROWS = 10000;
+const BUDAPEST_TZ = "Europe/Budapest";
+const HOUR_FORMATTER = new Intl.DateTimeFormat("en-US", {
+  timeZone: BUDAPEST_TZ,
+  hour: "2-digit",
+  hourCycle: "h23",
+});
+
+// "YYYY-MM-DD" -> "MM.DD." időzóna-eltolódás nélkül
+function formatDateLabel(dayKey) {
+  const [, month, day] = String(dayKey).split("-");
+  if (!month || !day) return String(dayKey);
   return `${month}.${day}.`;
+}
+
+// Régi, még query stringgel mentett bejegyzésekből is elrejtjük a kulcsot
+function sanitizePath(rawPath) {
+  if (!rawPath) return "ismeretlen";
+  const qIndex = rawPath.indexOf("?");
+  return qIndex >= 0 ? rawPath.slice(0, qIndex) : rawPath;
+}
+
+function getBudapestHour(isoDate) {
+  const d = new Date(isoDate);
+  if (Number.isNaN(d.getTime())) return null;
+  const hourPart = HOUR_FORMATTER.formatToParts(d).find((p) => p.type === "hour");
+  return hourPart ? Number(hourPart.value) : null;
 }
 
 function StatsTable({ headers, rows, emptyText }) {
@@ -54,97 +78,131 @@ function StatsTable({ headers, rows, emptyText }) {
   );
 }
 
+const EMPTY_DATA = {
+  stats: [],
+  statsDevice: [],
+  statsCity: [],
+  statsCountry: [],
+  dailyData: [],
+  total: 0,
+  truncated: false,
+};
+
 export default function DashBoard() {
   const [days, setDays] = useState(7);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [data, setData] = useState({
-    stats: [],
-    statsDevice: [],
-    statsCity: [],
-    statsCountry: [],
-    dailyData: [],
-    total: 0,
-  });
+  const [data, setData] = useState(EMPTY_DATA);
 
   useEffect(() => {
+    let cancelled = false;
+
     const fetchStats = async () => {
       setLoading(true);
+      setError(null);
 
-      const rangeStart = new Date();
-      if (days === 1) {
-        rangeStart.setHours(0, 0, 0, 0);
-      } else {
-        rangeStart.setDate(rangeStart.getDate() - (days - 1));
-        rangeStart.setHours(0, 0, 0, 0);
-      }
+      try {
+        const todayStart = startOfLocalDay(new Date());
+        const rangeStart = new Date(todayStart.getTime() - (days - 1) * 86400000);
+        const rangeStartIso = rangeStart.toISOString();
 
-      const { data: rows, error } = await supabase
-        .from("matra_visitors")
-        .select("path, created_at, device_type, country, city")
-        .gte("created_at", rangeStart.toISOString());
+        // Lapozott lekérés a Supabase 1000 soros alapértelmezett limitje ellen
+        const allRows = [];
+        let truncated = false;
 
-      if (error) {
-        setError(error.message);
-        setLoading(false);
-        return;
-      }
+        for (let from = 0; from < MAX_ROWS; from += PAGE_SIZE) {
+          const { data: batch, error: queryError } = await supabase
+            .from("matra_visitors")
+            .select("path, created_at, device_type, country, city")
+            .gte("created_at", rangeStartIso)
+            .order("created_at", { ascending: true })
+            .range(from, from + PAGE_SIZE - 1);
 
-      const countBy = (field) => {
-        const counts = {};
-        rows.forEach((row) => {
-          const key = row[field] ?? "ismeretlen";
-          counts[key] = (counts[key] || 0) + 1;
-        });
-        return Object.entries(counts).sort((a, b) => b[1] - a[1]);
-      };
+          if (cancelled) return;
+          if (queryError) {
+            setError(queryError.message);
+            setLoading(false);
+            return;
+          }
 
-      let chartData;
-
-      if (days === 1) {
-        // Órás bontás: 0–23
-        const hourCounts = {};
-        for (let h = 0; h < 24; h++) {
-          hourCounts[h] = 0;
+          if (!batch?.length) break;
+          allRows.push(...batch);
+          if (batch.length < PAGE_SIZE) break;
+          if (from + PAGE_SIZE >= MAX_ROWS) truncated = true;
         }
-        rows.forEach(({ created_at }) => {
-          const hour = new Date(created_at).getHours();
-          hourCounts[hour] += 1;
-        });
-        chartData = Object.entries(hourCounts).map(([hour, count]) => ({
-          date: `${String(hour).padStart(2, "0")}:00`,
-          count,
-        }));
-      } else {
-        // Napi bontás
-        const dayCounts = {};
-        for (let i = days - 1; i >= 0; i--) {
-          const d = new Date();
-          d.setDate(d.getDate() - i);
-          dayCounts[d.toISOString().slice(0, 10)] = 0;
-        }
-        rows.forEach(({ created_at }) => {
-          const key = created_at.slice(0, 10);
-          if (key in dayCounts) dayCounts[key] += 1;
-        });
-        chartData = Object.entries(dayCounts).map(([date, count]) => ({
-          date: formatDateLabel(date),
-          count,
-        }));
-      }
 
-      setData({
-        stats: countBy("path"),
-        statsDevice: countBy("device_type"),
-        statsCity: countBy("city"),
-        statsCountry: countBy("country"),
-        dailyData: chartData,
-        total: rows.length,
-      });
-      setLoading(false);
+        const countBy = (field, transform) => {
+          const counts = {};
+          allRows.forEach((row) => {
+            const raw = row[field];
+            const key = transform ? transform(raw) : (raw ?? "ismeretlen");
+            counts[key] = (counts[key] || 0) + 1;
+          });
+          return Object.entries(counts).sort((a, b) => b[1] - a[1]);
+        };
+
+        let chartData;
+
+        if (days === 1) {
+          // Órás bontás: 0–23 (Europe/Budapest)
+          const hourCounts = {};
+          for (let h = 0; h < 24; h++) {
+            hourCounts[h] = 0;
+          }
+          allRows.forEach(({ created_at }) => {
+            const hour = getBudapestHour(created_at);
+            if (hour != null && hour in hourCounts) hourCounts[hour] += 1;
+          });
+          chartData = Object.entries(hourCounts).map(([hour, count]) => ({
+            date: `${String(hour).padStart(2, "0")}:00`,
+            count,
+          }));
+        } else {
+          // Napi bontás (Europe/Budapest dátumkulcsokkal)
+          const dayCounts = {};
+          for (let i = days - 1; i >= 0; i--) {
+            const d = new Date(todayStart.getTime() - i * 86400000);
+            dayCounts[toLocalDateString(d)] = 0;
+          }
+          allRows.forEach(({ created_at }) => {
+            if (!created_at) return;
+            const d = new Date(created_at);
+            if (Number.isNaN(d.getTime())) return;
+            const key = toLocalDateString(d);
+            if (key in dayCounts) dayCounts[key] += 1;
+          });
+          chartData = Object.entries(dayCounts).map(([date, count]) => ({
+            date: formatDateLabel(date),
+            count,
+          }));
+        }
+
+        if (cancelled) return;
+
+        setData({
+          stats: countBy("path", sanitizePath),
+          statsDevice: countBy("device_type"),
+          statsCity: countBy("city"),
+          statsCountry: countBy("country"),
+          dailyData: chartData,
+          total: allRows.length,
+          truncated,
+        });
+      } catch (err) {
+        if (!cancelled) {
+          setError(err?.message ?? "Ismeretlen hiba történt.");
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
     };
 
     fetchStats();
+    return () => {
+      cancelled = true;
+    };
   }, [days]);
 
   const emptyText = days === 1
@@ -156,6 +214,7 @@ export default function DashBoard() {
       <div className="visitors-dashboard__header">
         <h2>Látogatottság</h2>
         <select
+          aria-label="Időszak"
           className="visitors-dashboard__select"
           value={days}
           onChange={(e) => setDays(Number(e.target.value))}
@@ -167,7 +226,10 @@ export default function DashBoard() {
       </div>
 
       <div className="visitors-dashboard__total">
-        <span className="visitors-dashboard__total-number">{data.total}</span>
+        <span className="visitors-dashboard__total-number">
+          {loading ? "–" : data.total}
+          {!loading && data.truncated ? "+" : ""}
+        </span>
         <span className="visitors-dashboard__total-label">összes látogatás</span>
       </div>
 
@@ -214,9 +276,9 @@ export default function DashBoard() {
             </ResponsiveContainer>
           </div>
 
-          <StatsTable headers={["Oldal", "Darabszám"]} rows={data.stats} emptyText={emptyText} /><br/>
-          <StatsTable headers={["Eszköz", "Darabszám"]} rows={data.statsDevice} emptyText={emptyText} /><br/>
-          <StatsTable headers={["Ország", "Darabszám"]} rows={data.statsCountry} emptyText={emptyText} /><br/>
+          <StatsTable headers={["Oldal", "Darabszám"]} rows={data.stats} emptyText={emptyText} /><br />
+          <StatsTable headers={["Eszköz", "Darabszám"]} rows={data.statsDevice} emptyText={emptyText} /><br />
+          <StatsTable headers={["Ország", "Darabszám"]} rows={data.statsCountry} emptyText={emptyText} /><br />
           <StatsTable headers={["Város", "Darabszám"]} rows={data.statsCity} emptyText={emptyText} />
         </>
       )}

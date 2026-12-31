@@ -293,11 +293,14 @@ export function useGeojson(mountainId) {
     }
   }, [mountainId, region]);
 
+  const clearError = useCallback(() => setError(null), []);
+
   return {
     mountain,
     geojson: mergedGeojson,
     loading: invalidMountain ? false : loading,
     error: invalidMountainError ?? error,
+    clearError,
     pendingEditsCount: edits.length,
     canUndo: edits.length > 0,
     editedGeojson,

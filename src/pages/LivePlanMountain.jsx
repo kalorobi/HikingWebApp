@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useParams, useSearchParams, useNavigate } from 'react-router-dom';
 import RouteCard from '../components/livePlan/LivePlanRouteCard';
 import { useLivePlanRoutes } from '../services/query/livePlanQuery/useLivePlanRoutes';
+import { useCurrentLiveUserId } from '../services/query/livePlanQuery/useCurrentLiveUserId';
 import { useUpdateLivePlanRoute } from '../services/query/livePlanQuery/useLivePlanMutation';
 import './styles/LivePlanMountain.css';
 import ConfirmDialog from '../components/common/ConfirmDialog';
@@ -15,10 +16,11 @@ export default function LivePlanMountain(){
     const navigate = useNavigate();
     const [confirmRoute, setConfirmRoute] = useState(null);
 
-    const { data: routes = [], isLoading } = useLivePlanRoutes(mountain);
+    const { data: liveUserId, isLoading: isUserLoading } = useCurrentLiveUserId();
+    const { data: routes = [], isLoading } = useLivePlanRoutes(liveUserId, mountain);
     const { mutate: updateRoute, isPending: isUpdating } = useUpdateLivePlanRoute();
 
-    if(isLoading) return (<LoadingOverlay open />);
+    if (isUserLoading || isLoading) return (<LoadingOverlay open />);
 
     function handleRouteClick(data, action) {
         if (!action) {

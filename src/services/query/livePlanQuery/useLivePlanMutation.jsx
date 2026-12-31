@@ -17,7 +17,7 @@ export function useInsertLivePlanRoute() {
     },
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({
-        queryKey: ['live-plan-routes', variables.mountain],
+        queryKey: ['live-plan-routes', variables.user_id, variables.mountain],
       });
       queryClient.invalidateQueries({
         queryKey: ["mountains", variables.user_id],
@@ -65,7 +65,7 @@ export function useUpdateLivePlanRoute() {
     },
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({
-        queryKey: ['live-plan-routes', variables.mountain],
+        queryKey: ['live-plan-routes', variables.user_id, variables.mountain],
       });
       queryClient.invalidateQueries({
         queryKey: ["mountains", variables.user_id],

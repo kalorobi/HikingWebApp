@@ -52,20 +52,9 @@ export async function uploadGeojson(region, geojson) {
 
   const blob = new Blob([JSON.stringify(geojson)], { type: 'application/json' });
 
-  // 1) <region>/latest.geojson felülírása - ez marad a "jelenlegi állapot" gyors
-  //    elérési útja, amit a downloadGeojson (sync elején) is használ
-  const latestFilePath = latestPath(region);
-  const { error: latestError } = await supabase.storage
-    .from(BUCKET)
-    .upload(latestFilePath, blob, { upsert: true, contentType: 'application/json' });
-  if (latestError) {
-    log.error(`Upload latest error (${latestFilePath})`, latestError);
-    throw latestError;
-  }
-
-  // 2) dátumozott pillanatkép mentése (pl. "Matra/20260803_Matra.geojson"), hogy a
-  //    korábbi állapotok megmaradjanak visszakereshető/visszaállítható formában,
-  //    amíg az adatbázis-alapú tárolásra át nem álltok
+  // 1) dátumozott pillanatkép mentése ELŐBB (pl. "Matra/20260803_Matra.geojson"):
+  //    ha ez elbukik, a latest.geojson még érintetlen marad, így az újrapróbálás
+  //    nem fut rá egy már módosított alapra
   const snapshotFilePath = buildSnapshotPath(region);
   const { error: snapshotError } = await supabase.storage
     .from(BUCKET)
@@ -75,5 +64,16 @@ export async function uploadGeojson(region, geojson) {
     throw snapshotError;
   }
 
-  log.info(`Geojson was uploaded (${latestFilePath}, ${snapshotFilePath})`);
+  // 2) <region>/latest.geojson felülírása cacheControl: '0'-val, hogy a syncToSupabase
+  //    friss letöltése sose kapjon CDN/böngésző cache-ből elavult fájlt
+  const latestFilePath = latestPath(region);
+  const { error: latestError } = await supabase.storage
+    .from(BUCKET)
+    .upload(latestFilePath, blob, { upsert: true, contentType: 'application/json', cacheControl: '0' });
+  if (latestError) {
+    log.error(`Upload latest error (${latestFilePath})`, latestError);
+    throw latestError;
+  }
+
+  log.info(`Geojson was uploaded (${snapshotFilePath}, ${latestFilePath})`);
 }

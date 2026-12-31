@@ -25,22 +25,25 @@ export default function VisitorsLog() {
         const sessionId = getSessionId();
 
         async function callFunction() {
-        const { data, error } = await supabase.functions.invoke(
-            'matra_visitors',
-            {
-                body: {
-                    path: location.pathname + window.location.search,
-                    referrer: document.referrer || null,
-                    language: navigator.language,
-                    visitor_id: visitorId,
-                    session_id: sessionId,
-                    device_type: getDeviceType(),
+            const { error } = await supabase.functions.invoke(
+                'matra_visitors',
+                {
+                    body: {
+                        // A query stringet (pl. /live/:user?key=...) szándékosan nem mentjük,
+                        // hogy megosztási kulcsok ne kerüljenek a látogatási naplóba.
+                        path: location.pathname,
+                        referrer: document.referrer || null,
+                        language: navigator.language,
+                        visitor_id: visitorId,
+                        session_id: sessionId,
+                        device_type: getDeviceType(),
+                    }
                 }
-            }
-        );
-        if (error) log.error('database', error);
-    }
-    callFunction();
+            );
+            if (error) log.error('database', error);
+        }
+        callFunction();
+    }, [location.pathname]);
 
-},[location.pathname, location.search])
+    return null;
 }
